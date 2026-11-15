@@ -4,14 +4,14 @@
 
 struct BlasGeometryData
 {
+    vk::Buffer indexBuffer;
     vk::IndexType indexType;
     uint32_t indexCount;
-    ByteView indices;
 
+    vk::Buffer vertexBuffer;
     vk::Format vertexFormat;
     uint32_t vertexStride;
     uint32_t vertexCount;
-    ByteView vertices;
 };
 
 using TlasInstances = std::vector<vk::AccelerationStructureInstanceKHR>;

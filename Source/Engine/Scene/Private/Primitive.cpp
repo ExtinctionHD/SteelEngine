@@ -83,9 +83,11 @@ namespace Details
 
         for (auto& tangent : tangents)
         {
-            if (glm::length(tangent) > 0.0f)
+            const float lengthSquared = glm::length2(tangent);
+
+            if (lengthSquared > 0.0f)
             {
-                tangent = glm::normalize(tangent);
+                tangent *= glm::inversesqrt(lengthSquared);
             }
             else
             {
@@ -99,10 +101,23 @@ namespace Details
     static glm::vec3 GetFarthestPoint(const glm::vec3& pos,
             const std::vector<glm::vec3>& positions)
     {
-        return *std::ranges::max_element(positions, {}, [&](const glm::vec3& p)
+        size_t farthestIndex = 0;
+
+        float maxDistanceSquared = glm::length2(positions.front() - pos);
+
+        for (size_t i = 1; i < positions.size(); ++i)
+        {
+            const float distanceSquared = glm::length2(positions[i] - pos);
+
+            if (distanceSquared > maxDistanceSquared)
             {
-                return glm::length2(p - pos);
-            });
+                farthestIndex = i;
+
+                maxDistanceSquared = distanceSquared;
+            }
+        }
+
+        return positions[farthestIndex];
     }
 
     static Sphere GetBoundingSphereBase(const std::vector<glm::vec3>& positions)
@@ -256,6 +271,12 @@ uint32_t Primitive::GetVertexCount() const
 
 void Primitive::CreateBuffers()
 {
+    const bool blasUsageRequired = Details::ShouldGenerateBlas();
+
+    constexpr vk::BufferUsageFlags blasUsage
+            = vk::BufferUsageFlagBits::eShaderDeviceAddress
+            | vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR;
+
     constexpr vk::BufferUsageFlags indexUsage
             = vk::BufferUsageFlagBits::eIndexBuffer
             | vk::BufferUsageFlagBits::eStorageBuffer;
@@ -266,13 +287,13 @@ void Primitive::CreateBuffers()
 
     Assert(!indices.empty());
     indexBuffer = ResourceContext::CreateBuffer({
-        .usage = indexUsage,
+        .usage = indexUsage | (blasUsageRequired ? blasUsage : vk::BufferUsageFlags()),
         .initialData = GetByteView(indices)
     });
 
     Assert(!positions.empty());
     positionBuffer = ResourceContext::CreateBuffer({
-        .usage = vertexUsage,
+        .usage = vertexUsage | (blasUsageRequired ? blasUsage : vk::BufferUsageFlags()),
         .initialData = GetByteView(positions)
     });
 
@@ -302,14 +323,14 @@ void Primitive::GenerateBlas()
 
     BlasGeometryData geometryData;
 
+    geometryData.indexBuffer = indexBuffer;
     geometryData.indexType = Primitive::kIndexType;
     geometryData.indexCount = static_cast<uint32_t>(indices.size());
-    geometryData.indices = GetByteView(indices);
 
+    geometryData.vertexBuffer = positionBuffer;
     geometryData.vertexFormat = vk::Format::eR32G32B32Sfloat;
     geometryData.vertexStride = sizeof(glm::vec3);
     geometryData.vertexCount = static_cast<uint32_t>(positions.size());
-    geometryData.vertices = GetByteView(positions);
 
     blas = ResourceContext::GenerateBlas(geometryData);
 }

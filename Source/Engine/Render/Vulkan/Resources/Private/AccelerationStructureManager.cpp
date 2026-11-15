@@ -63,23 +63,13 @@ vk::AccelerationStructureKHR AccelerationStructureManager::GenerateBlas(const Bl
 {
     constexpr vk::AccelerationStructureTypeKHR type = vk::AccelerationStructureTypeKHR::eBottomLevel;
 
-    constexpr vk::BufferUsageFlags bufferUsage = vk::BufferUsageFlagBits::eShaderDeviceAddress
-            | vk::BufferUsageFlagBits::eAccelerationStructureBuildInputReadOnlyKHR;
-
-    const vk::Buffer vertexBuffer = ResourceContext::CreateBuffer({
-        .usage = bufferUsage,
-        .initialData = ByteView(geometryData.vertices)
-    });
-
-    const vk::Buffer indexBuffer = ResourceContext::CreateBuffer({
-        .usage = bufferUsage,
-        .initialData = ByteView(geometryData.indices)
-    });
+    const vk::DeviceAddress vertexBufferAddress = VulkanContext::device->GetAddress(geometryData.vertexBuffer);
+    const vk::DeviceAddress indexBufferAddress = VulkanContext::device->GetAddress(geometryData.indexBuffer);
 
     const vk::AccelerationStructureGeometryTrianglesDataKHR trianglesData(
-            geometryData.vertexFormat, VulkanContext::device->GetAddress(vertexBuffer),
+            geometryData.vertexFormat, vertexBufferAddress,
             geometryData.vertexStride, geometryData.vertexCount - 1,
-            geometryData.indexType, VulkanContext::device->GetAddress(indexBuffer), nullptr);
+            geometryData.indexType, indexBufferAddress, nullptr);
 
     const vk::AccelerationStructureGeometryKHR geometry(
             vk::GeometryTypeKHR::eTriangles, trianglesData,
@@ -114,11 +104,16 @@ vk::AccelerationStructureKHR AccelerationStructureManager::GenerateBlas(const Bl
 
     VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
         {
+            const PipelineBarrier inputBarrier{
+                SyncScope::kTransferWrite,
+                SyncScope::kAccelerationStructureShaderRead
+            };
+
+            BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.vertexBuffer, inputBarrier);
+            BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.indexBuffer, inputBarrier);
+
             commandBuffer.buildAccelerationStructuresKHR({ buildInfo }, { pRangeInfo });
         });
-
-    ResourceContext::DestroyResource(vertexBuffer);
-    ResourceContext::DestroyResource(indexBuffer);
 
     accelerationStructures.emplace(blas, buffers);
 
