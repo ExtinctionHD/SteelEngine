@@ -7,6 +7,10 @@
 #include "Utils/Assert.hpp"
 #include "Utils/Helpers.hpp"
 
+#include <limits>
+#include <algorithm>
+#include <mikktspace.h>
+
 namespace Details
 {
     static std::vector<glm::vec3> ComputeNormals(
@@ -41,58 +45,116 @@ namespace Details
         return normals;
     }
 
-    static std::vector<glm::vec3> ComputeTangents(
-            const std::vector<uint32_t>& indices,
-            const std::vector<glm::vec3>& positions,
-            const std::vector<glm::vec2>& texCoords)
+    static std::vector<glm::vec4> ComputeTangents(
+            std::vector<uint32_t>& indices,
+            std::vector<glm::vec3>& positions,
+            std::vector<glm::vec3>& normals,
+            std::vector<glm::vec2>& texCoords)
     {
-        Assert(!positions.empty());
-        Assert(!texCoords.empty());
+        Assert(!indices.empty() && indices.size() % 3 == 0);
+        Assert(positions.size() == normals.size() && positions.size() == texCoords.size());
 
-        std::vector<glm::vec3> tangents = Repeat(Vector3::kZero, positions.size());
-
-        for (size_t i = 0; i < indices.size(); i = i + 3)
+        struct ContextData
         {
-            const glm::vec3& position0 = positions[indices[i]];
-            const glm::vec3& position1 = positions[indices[i + 1]];
-            const glm::vec3& position2 = positions[indices[i + 2]];
+            const std::vector<uint32_t>& indices;
+            const std::vector<glm::vec3>& positions;
+            const std::vector<glm::vec3>& normals;
+            const std::vector<glm::vec2>& texCoords;
+            std::vector<glm::vec4> corners;
 
-            const glm::vec3 edge1 = position1 - position0;
-            const glm::vec3 edge2 = position2 - position0;
-
-            const glm::vec2& texCoord0 = texCoords[indices[i]];
-            const glm::vec2& texCoord1 = texCoords[indices[i + 1]];
-            const glm::vec2& texCoord2 = texCoords[indices[i + 2]];
-
-            const glm::vec2 deltaTexCoord1 = texCoord1 - texCoord0;
-            const glm::vec2 deltaTexCoord2 = texCoord2 - texCoord0;
-
-            float d = deltaTexCoord1.x * deltaTexCoord2.y - deltaTexCoord1.y * deltaTexCoord2.x;
-
-            if (d == 0.0f)
+            uint32_t GetIndex(int face, int vertex) const
             {
-                d = 1.0f;
+                return indices[static_cast<size_t>(face) * 3 + vertex];
+            }
+        };
+
+        ContextData data{ indices, positions, normals, texCoords,
+            std::vector<glm::vec4>(indices.size()) };
+
+        SMikkTSpaceInterface interface{};
+
+        interface.m_getNumFaces = [](const SMikkTSpaceContext* context)
+        {
+            return static_cast<int>(static_cast<ContextData*>(context->m_pUserData)->indices.size() / 3);
+        };
+
+        interface.m_getNumVerticesOfFace = [](const SMikkTSpaceContext*, int) { return 3; };
+
+        interface.m_getPosition = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.positions[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 3, out);
+        };
+
+        interface.m_getNormal = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.normals[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 3, out);
+        };
+
+        interface.m_getTexCoord = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.texCoords[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 2, out);
+        };
+
+        interface.m_setTSpaceBasic = [](const SMikkTSpaceContext* context,
+                const float tangent[], float sign, int face, int vertex)
+        {
+            auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            data.corners[static_cast<size_t>(face) * 3 + vertex] =
+                glm::vec4(tangent[0], tangent[1], tangent[2], sign);
+        };
+
+        SMikkTSpaceContext context{ &interface, &data };
+        const bool generated = genTangSpaceDefault(&context) != 0;
+        Assert(generated);
+
+        // MikkTSpace returns per-corner tangents; split vertices at tangent seams.
+        const size_t originalCount = positions.size();
+        std::vector<std::vector<uint32_t>> variants(originalCount);
+        std::vector<glm::vec4> tangents(originalCount, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+
+        for (size_t corner = 0; corner < indices.size(); ++corner)
+        {
+            const uint32_t original = indices[corner];
+            auto& candidates = variants[original];
+            const glm::vec4 tangent = data.corners[corner];
+
+            auto found = std::find_if(candidates.begin(), candidates.end(), [&](uint32_t index)
+            {
+                return tangents[index] == tangent;
+            });
+
+            if (found != candidates.end())
+            {
+                indices[corner] = *found;
+                continue;
             }
 
-            const glm::vec3 tangent = (edge1 * deltaTexCoord2.y - edge2 * deltaTexCoord1.y) / d;
-
-            tangents[indices[i]] += tangent;
-            tangents[indices[i + 1]] += tangent;
-            tangents[indices[i + 2]] += tangent;
-        }
-
-        for (auto& tangent : tangents)
-        {
-            const float lengthSquared = glm::length2(tangent);
-
-            if (lengthSquared > 0.0f)
+            uint32_t index = original;
+            if (!candidates.empty())
             {
-                tangent *= glm::inversesqrt(lengthSquared);
+                index = static_cast<uint32_t>(positions.size());
+                // Copy before push_back, which may reallocate the source vector.
+                const glm::vec3 position = positions[original];
+                const glm::vec3 normal = normals[original];
+                const glm::vec2 texCoord = texCoords[original];
+                positions.push_back(position);
+                normals.push_back(normal);
+                texCoords.push_back(texCoord);
+                tangents.push_back(tangent);
             }
             else
             {
-                tangent.x = 1.0f;
+                tangents[index] = tangent;
             }
+
+            candidates.push_back(index);
+            indices[corner] = index;
         }
 
         return tangents;
@@ -141,13 +203,13 @@ namespace Details
 const std::vector<VertexInput> Primitive::kVertexInputs{
     VertexInput{ { vk::Format::eR32G32B32Sfloat }, 0, vk::VertexInputRate::eVertex },
     VertexInput{ { vk::Format::eR32G32B32Sfloat }, 0, vk::VertexInputRate::eVertex },
-    VertexInput{ { vk::Format::eR32G32B32Sfloat }, 0, vk::VertexInputRate::eVertex },
+    VertexInput{ { vk::Format::eR32G32B32A32Sfloat }, 0, vk::VertexInputRate::eVertex },
     VertexInput{ { vk::Format::eR32G32Sfloat }, 0, vk::VertexInputRate::eVertex }
 };
 
 Primitive::Primitive(std::vector<uint32_t> indices_,
         std::vector<glm::vec3> positions_, std::vector<glm::vec3> normals_,
-        std::vector<glm::vec3> tangents_, std::vector<glm::vec2> texCoords_)
+        std::vector<glm::vec4> tangents_, std::vector<glm::vec2> texCoords_)
     : indices(std::move(indices_))
     , positions(std::move(positions_))
     , normals(std::move(normals_))
@@ -164,7 +226,7 @@ Primitive::Primitive(std::vector<uint32_t> indices_,
     }
     if (tangents.empty())
     {
-        tangents = Details::ComputeTangents(indices, positions, texCoords);
+        tangents = Details::ComputeTangents(indices, positions, normals, texCoords);
     }
 
     sphere = Details::GetBoundingSphereBase(positions);

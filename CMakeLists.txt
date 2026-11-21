@@ -25,6 +25,11 @@ add_library(tetgen STATIC External/tetgen/tetgen.cxx External/tetgen/predicates.
 set_target_properties(tetgen PROPERTIES FOLDER "tetgen")
 target_compile_definitions(tetgen PRIVATE TETLIBRARY)
 
+# MikkTSpace
+add_library(MikkTSpace STATIC External/MikkTSpace/mikktspace.c)
+target_include_directories(MikkTSpace SYSTEM PUBLIC External/MikkTSpace)
+set_target_properties(MikkTSpace PROPERTIES FOLDER "MikkTSpace")
+
 # imgui
 file(GLOB IMGUI_HEADERS LIST_DIRECTORIES false
     "${PROJECT_SOURCE_DIR}/External/imgui/misc/cpp/*.h"
@@ -116,7 +121,7 @@ target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
 target_include_directories(${PROJECT_NAME} PRIVATE Source/)
 
 target_link_libraries(${PROJECT_NAME} general
-    Vulkan::Vulkan glfw glslang::glslang glslang::SPIRV tetgen easy_profiler
+    Vulkan::Vulkan glfw glslang::glslang glslang::SPIRV tetgen easy_profiler MikkTSpace
 )
 
 file(GLOB PRECOMPILE_HEADERS "Source/pch.hpp")

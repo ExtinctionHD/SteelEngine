@@ -15,7 +15,7 @@ struct MaterialPayload
 {
     float hitT;
     vec3 normal;
-    vec3 tangent;
+    vec4 tangent;
     vec2 texCoord;
     uint matId;
 };

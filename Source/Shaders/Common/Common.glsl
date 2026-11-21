@@ -39,31 +39,35 @@ vec3 BaryLerp(vec3 a, vec3 b, vec3 c, vec3 d, vec4 baryCoord)
     return a * baryCoord.x + b * baryCoord.y + c * baryCoord.z + d * baryCoord.w;
 }
 
-mat3 GetTBN(vec3 N, vec3 T)
+vec4 TransformTangent(mat3 transform, vec4 tangent)
 {
-    T = normalize(T - dot(T, N) * N);
-    const vec3 B = cross(N, T);
+    const vec3 direction = transform * tangent.xyz;
+    const float handedness = tangent.w * sign(determinant(transform));
 
-    return mat3(T, B, N);
+    return vec4(direction, handedness);
+}
+
+mat3 GetTBN(vec3 N, vec4 T)
+{
+    N = normalize(N);
+
+    T.xyz = T.xyz - dot(T.xyz, N) * N;
+
+    if (dot(T.xyz, T.xyz) < EPSILON)
+    {
+        T.xyz = cross(abs(N.z) < 0.999 ? UNIT_Z : UNIT_Y, N);
+    }
+
+    T.xyz = normalize(T.xyz);
+
+    const vec3 B = cross(N, T.xyz) * (T.w < 0.0 ? -1.0 : 1.0);
+
+    return mat3(T.xyz, B, N);
 }
 
 mat3 GetTBN(vec3 N)
 {
-    mat3 TBN;
-
-    vec3 T = cross(N, UNIT_Y);
-    T = mix(cross(N, UNIT_X), T, step(EPSILON, dot(T, T)));
-    T = normalize(T);
-
-    const vec3 B = normalize(cross(N, T));
-
-    return mat3(T, B, N);
-}
-
-/*
-mat3 GetTBN(vec3 N)
-{
-    const float s = sign(N.z);
+    const float s = N.z >= 0.0 ? 1.0 : -1.0;
     const float a = -1.0 / (s + N.z);
     const float b = N.x * N.y * a;
     
@@ -72,7 +76,6 @@ mat3 GetTBN(vec3 N)
 
     return mat3(T, B, N);
 }
-*/
 
 vec3 TangentToWorld(vec3 v, mat3 TBN)
 {

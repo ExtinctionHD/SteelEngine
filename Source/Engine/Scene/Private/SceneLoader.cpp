@@ -394,7 +394,7 @@ namespace Details
 
         const DataView<glm::vec3> positions = RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "POSITION");
         const DataView<glm::vec3> normals = RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "NORMAL");
-        const DataView<glm::vec3> tangents = RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "TANGENT");
+        const DataView<glm::vec4> tangents = RetrieveAttribute<glm::vec4>(model, gltfPrimitive, "TANGENT");
         const DataView<glm::vec2> texCoords = RetrieveAttribute<glm::vec2>(model, gltfPrimitive, "TEXCOORD_0");
 
         return Primitive(std::move(indices),

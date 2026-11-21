@@ -32,9 +32,9 @@ vec3 GetNormal(Material material)
 {
 #if DOUBLE_SIDED
     const vec3 V = normalize(GetPos(frame.cam) - inPos);
-    const vec3 polygonN = FaceForward(inNormal, V);
+    const vec3 polygonN = FaceForward(normalize(inNormal), V);
 #else
-    const vec3 polygonN = inNormal;
+    const vec3 polygonN = normalize(inNormal);
 #endif
 
 #if NORMAL_MAPPING

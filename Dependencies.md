@@ -21,6 +21,7 @@ Inspect the checked-out revisions with `git submodule status --recursive`.
 | [SPIRV-Reflect](https://github.com/KhronosGroup/SPIRV-Reflect) | Shader resource reflection |
 | [inifile-cpp](https://github.com/Rookfighter/inifile-cpp) | INI configuration loading and saving |
 | [cyCodeBase](https://github.com/cemyuksel/cyCodeBase) | Weighted sample elimination |
+| [MikkTSpace](https://github.com/mmikk/MikkTSpace) | Tangent space generation |
 
 ## Notes
 

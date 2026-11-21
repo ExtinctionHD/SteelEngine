@@ -40,14 +40,14 @@ layout(push_constant) uniform PushConstants{
     layout(location = 0) in vec3 inPos;
     #if !DEPTH_ONLY
         layout(location = 1) in vec3 inNormal;
-        layout(location = 2) in vec3 inTangent;
+        layout(location = 2) in vec4 inTangent;
         layout(location = 3) in vec2 inTexCoord;
 
         layout(location = 0) out vec3 outPos;
         layout(location = 1) out vec3 outNormal;
         layout(location = 2) out vec2 outTexCoord;
         #if NORMAL_MAPPING
-            layout(location = 3) out vec3 outTangent;
+            layout(location = 3) out vec4 outTangent;
         #endif
     #endif
 #endif
@@ -57,7 +57,7 @@ layout(push_constant) uniform PushConstants{
     layout(location = 1) in vec3 inNormal;
     layout(location = 2) in vec2 inTexCoord;
     #if NORMAL_MAPPING
-        layout(location = 3) in vec3 inTangent;
+        layout(location = 3) in vec4 inTangent;
     #endif
 
     layout(location = 0) out vec4 outColor;

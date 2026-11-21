@@ -17,7 +17,7 @@ public:
     Primitive(std::vector<uint32_t> indices_,
             std::vector<glm::vec3> positions_,
             std::vector<glm::vec3> normals_ = {},
-            std::vector<glm::vec3> tangents_ = {},
+            std::vector<glm::vec4> tangents_ = {},
             std::vector<glm::vec2> texCoords_ = {});
 
     Primitive(const Primitive& other) noexcept;
@@ -33,7 +33,7 @@ public:
     const std::vector<uint32_t>& GetIndices() const { return indices; }
     const std::vector<glm::vec3>& GetPositions() const { return positions; }
     const std::vector<glm::vec3>& GetNormals() const { return normals; }
-    const std::vector<glm::vec3>& GetTangents() const { return tangents; }
+    const std::vector<glm::vec4>& GetTangents() const { return tangents; }
     const std::vector<glm::vec2>& GetTexCoords() const { return texCoords; }
 
     const AABBox& GetBoundingBox() const { return bbox; }
@@ -53,7 +53,7 @@ private:
     std::vector<uint32_t> indices;
     std::vector<glm::vec3> positions;
     std::vector<glm::vec3> normals;
-    std::vector<glm::vec3> tangents;
+    std::vector<glm::vec4> tangents;
     std::vector<glm::vec2> texCoords;
 
     AABBox bbox;

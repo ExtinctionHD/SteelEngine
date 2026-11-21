@@ -47,3 +47,6 @@
 [submodule "External/cyCodeBase"]
 	path = External/cyCodeBase
 	url = https://github.com/cemyuksel/cyCodeBase/
+[submodule "External/MikkTSpace"]
+	path = External/MikkTSpace
+	url = https://github.com/mmikk/MikkTSpace.git

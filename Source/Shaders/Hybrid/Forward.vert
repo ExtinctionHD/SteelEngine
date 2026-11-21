@@ -9,6 +9,8 @@
 #define DEPTH_ONLY 0
 #define NORMAL_MAPPING 0
 
+#include "Common/Common.glsl"
+
 #include "Hybrid/Forward.layout"
 
 void main() 
@@ -24,7 +26,7 @@ void main()
         outTexCoord = inTexCoord;
 
         #if NORMAL_MAPPING
-            outTangent = normalize(vec3(normalTransform * vec4(inTangent, 0.0)));
+            outTangent = TransformTangent(mat3(transform), inTangent);
         #endif
     #endif
 

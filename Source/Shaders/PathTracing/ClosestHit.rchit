@@ -22,7 +22,7 @@ vec3 GetNormal(uint instanceId, uint i)
     return normalBuffers[nonuniformEXT(instanceId)].normals[i];
 }
 
-vec3 GetTangent(uint instanceId, uint i)
+vec4 GetTangent(uint instanceId, uint i)
 {
     return tangentBuffers[nonuniformEXT(instanceId)].tangents[i];
 }
@@ -40,7 +40,7 @@ void main()
     const uvec3 indices = GetIndices(instanceId, gl_PrimitiveID);
 
     vec3 normals[3];
-    vec3 tangents[3];
+    vec4 tangents[3];
     vec2 texCoords[3];
 
     for (uint i = 0; i < 3; ++i)
@@ -61,7 +61,7 @@ void main()
 
     payload.hitT = gl_HitTEXT;
     payload.normal = normalize(normalTransform * normal);
-    payload.tangent = normalize(normalTransform * tangent);
+    payload.tangent = TransformTangent(mat3(gl_ObjectToWorldEXT), vec4(tangent, tangents[0].w));
     payload.texCoord = texCoord;
     payload.matId = materialId;
 
