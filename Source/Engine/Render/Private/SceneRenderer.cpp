@@ -100,7 +100,7 @@ namespace Details
 
         auto& tc = scene.get<TransformComponent>(entity);
 
-        constexpr CelestialCoord sunCoord{ 0.0f, 11.6f };
+        constexpr CelestialCoord sunCoord{ 150.0f, 75.0f };
 
         const glm::vec3 directionToSun = sunCoord.GetDirection();
 
