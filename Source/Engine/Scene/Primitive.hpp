@@ -18,7 +18,8 @@ public:
             std::vector<glm::vec3> positions_,
             std::vector<glm::vec3> normals_ = {},
             std::vector<glm::vec4> tangents_ = {},
-            std::vector<glm::vec2> texCoords_ = {});
+            std::vector<glm::vec2> texCoords_ = {},
+            const AABBox& bbox_ = {});
 
     Primitive(const Primitive& other) noexcept;
     Primitive(Primitive&& other) noexcept;

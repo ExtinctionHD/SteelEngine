@@ -7,12 +7,14 @@
 #include "Utils/Assert.hpp"
 #include "Utils/Helpers.hpp"
 
-#include <limits>
 #include <algorithm>
 #include <mikktspace.h>
 
 namespace Details
 {
+    static bool usePreciseSphere = false;
+    static CVarBool usePreciseSphereCVar("primitive.UsePreciseSphere", usePreciseSphere);
+
     static std::vector<glm::vec3> ComputeNormals(
             const std::vector<uint32_t>& indices,
             const std::vector<glm::vec3>& positions)
@@ -192,6 +194,11 @@ namespace Details
         return Sphere{ (y + z) * 0.5f, glm::length(y - z) * 0.5f };
     }
 
+    static Sphere GetBoundingSphereFromBox(const AABBox& bbox)
+    {
+        return Sphere{ bbox.GetCenter(), glm::length(bbox.GetSize()) * 0.5f };
+    }
+
     static bool ShouldGenerateBlas()
     {
         static const CVarBool& rayTracingAllowedCVar = CVarBool::Get("r.RayTracingAllowed");
@@ -209,12 +216,13 @@ const std::vector<VertexInput> Primitive::kVertexInputs{
 
 Primitive::Primitive(std::vector<uint32_t> indices_,
         std::vector<glm::vec3> positions_, std::vector<glm::vec3> normals_,
-        std::vector<glm::vec4> tangents_, std::vector<glm::vec2> texCoords_)
+        std::vector<glm::vec4> tangents_, std::vector<glm::vec2> texCoords_, const AABBox& bbox_)
     : indices(std::move(indices_))
     , positions(std::move(positions_))
     , normals(std::move(normals_))
     , tangents(std::move(tangents_))
     , texCoords(std::move(texCoords_))
+    , bbox(bbox_)
 {
     if (normals.empty())
     {
@@ -229,12 +237,26 @@ Primitive::Primitive(std::vector<uint32_t> indices_,
         tangents = Details::ComputeTangents(indices, positions, normals, texCoords);
     }
 
-    sphere = Details::GetBoundingSphereBase(positions);
-
-    for (const auto& pos : positions)
+    if (!bbox.IsValid())
     {
-        bbox.Add(pos);
-        sphere.Add(pos);
+        for (const auto& pos : positions)
+        {
+            bbox.Add(pos);
+        }
+    }
+
+    if (Details::usePreciseSphere)
+    {
+        sphere = Details::GetBoundingSphereBase(positions);
+
+        for (const auto& pos : positions)
+        {
+            sphere.Add(pos);
+        }
+    }
+    else
+    {
+        sphere = Details::GetBoundingSphereFromBox(bbox);
     }
 
     CreateBuffers();

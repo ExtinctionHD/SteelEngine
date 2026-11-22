@@ -355,13 +355,25 @@ namespace Details
 
     template <class T>
     static DataView<T> RetrieveAttribute(const tinygltf::Model& model,
-            const tinygltf::Primitive& gltfPrimitive, const std::string& attributeName)
+            const tinygltf::Primitive& gltfPrimitive, const std::string& attributeName,
+            T* min = nullptr, T* max = nullptr)
     {
         if (gltfPrimitive.attributes.contains(attributeName))
         {
             const tinygltf::Accessor& accessor = model.accessors[gltfPrimitive.attributes.at(attributeName)];
 
+            Assert(accessor.type == static_cast<int>(T::length()));
             Assert(accessor.componentType == TINYGLTF_COMPONENT_TYPE_FLOAT);
+
+            if (min && accessor.minValues.size() == T::length())
+            {
+                *min = GetVec<T::length()>(accessor.minValues);
+            }
+            if (max && accessor.maxValues.size() == T::length())
+            {
+                *max = GetVec<T::length()>(accessor.maxValues);
+            }
+
             return GetAccessorDataView<T>(model, accessor);
         }
 
@@ -392,14 +404,15 @@ namespace Details
             }
         }
 
-        const DataView<glm::vec3> positions = RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "POSITION");
-        const DataView<glm::vec3> normals = RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "NORMAL");
-        const DataView<glm::vec4> tangents = RetrieveAttribute<glm::vec4>(model, gltfPrimitive, "TANGENT");
-        const DataView<glm::vec2> texCoords = RetrieveAttribute<glm::vec2>(model, gltfPrimitive, "TEXCOORD_0");
+        AABBox bbox;
+        const DataView<glm::vec3> positions = RetrieveAttribute<glm::vec3>(
+                model, gltfPrimitive, "POSITION", &bbox.min, &bbox.max);
 
-        return Primitive(std::move(indices),
-                positions.GetCopy(), normals.GetCopy(),
-                tangents.GetCopy(), texCoords.GetCopy());
+        return Primitive(std::move(indices), positions.GetCopy(), 
+                RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "NORMAL").GetCopy(),
+                RetrieveAttribute<glm::vec4>(model, gltfPrimitive, "TANGENT").GetCopy(),
+                RetrieveAttribute<glm::vec2>(model, gltfPrimitive, "TEXCOORD_0").GetCopy(), 
+                bbox);
     }
 
     static Animation RetrieveAnimation(const tinygltf::Model& model,
