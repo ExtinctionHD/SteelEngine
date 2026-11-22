@@ -10,7 +10,8 @@
             "nodes" : [
                 0,
                 1,
-                1300
+                1300,
+                1301
             ]
         }
     ],
@@ -14731,6 +14732,10 @@
                 0.01,
                 0.01
             ]
+        },
+        {
+            "mesh" : 1296,
+            "name" : "Bistro_Ground_Plane"
         }
     ],
     "animations" : [
@@ -42228,6 +42233,20 @@
                     },
                     "indices" : 6802,
                     "material" : 130
+                }
+            ]
+        },
+        {
+            "name" : "Bistro_Ground_Plane",
+            "primitives" : [
+                {
+                    "attributes" : {
+                        "POSITION" : 6894,
+                        "NORMAL" : 6895,
+                        "TEXCOORD_0" : 6896
+                    },
+                    "indices" : 6897,
+                    "material" : 104
                 }
             ]
         }
@@ -100356,6 +100375,46 @@
             "count" : 2923,
             "type" : "VEC3",
             "bufferView" : 6893
+        },
+        {
+            "bufferView" : 6894,
+            "componentType" : 5126,
+            "count" : 4,
+            "type" : "VEC3",
+            "min" : [
+                -50000,
+                0,
+                -50000
+            ],
+            "max" : [
+                50000,
+                0,
+                50000
+            ]
+        },
+        {
+            "bufferView" : 6895,
+            "componentType" : 5126,
+            "count" : 4,
+            "type" : "VEC3"
+        },
+        {
+            "bufferView" : 6896,
+            "componentType" : 5126,
+            "count" : 4,
+            "type" : "VEC2"
+        },
+        {
+            "bufferView" : 6897,
+            "componentType" : 5123,
+            "count" : 6,
+            "type" : "SCALAR",
+            "min" : [
+                0
+            ],
+            "max" : [
+                3
+            ]
         }
     ],
     "bufferViews" : [
@@ -141663,6 +141722,30 @@
             "buffer" : 0,
             "byteOffset" : 43674484,
             "byteLength" : 35076
+        },
+        {
+            "buffer" : 1,
+            "byteOffset" : 43682008,
+            "byteLength" : 48,
+            "target" : 34962
+        },
+        {
+            "buffer" : 1,
+            "byteOffset" : 43682056,
+            "byteLength" : 48,
+            "target" : 34962
+        },
+        {
+            "buffer" : 1,
+            "byteOffset" : 43682104,
+            "byteLength" : 32,
+            "target" : 34962
+        },
+        {
+            "buffer" : 1,
+            "byteOffset" : 43682136,
+            "byteLength" : 12,
+            "target" : 34963
         }
     ],
     "buffers" : [
@@ -141672,7 +141755,7 @@
         },
         {
             "uri" : "BistroExterior2.bin",
-            "byteLength" : 43682008
+            "byteLength" : 43682148
         },
         {
             "uri" : "BistroExterior3.bin",
