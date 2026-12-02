@@ -2,7 +2,6 @@
 
 class FrameLoop;
 class ImageBasedLighting;
-class GlobalIllumination;
 
 class RenderContext
 {

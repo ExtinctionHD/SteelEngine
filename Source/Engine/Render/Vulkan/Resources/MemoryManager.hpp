@@ -12,9 +12,6 @@ struct MemoryBlock
     vk::DeviceMemory memory;
     vk::DeviceSize offset;
     vk::DeviceSize size;
-
-    bool operator==(const MemoryBlock& other) const;
-    bool operator<(const MemoryBlock& other) const;
 };
 
 class MemoryManager
@@ -37,8 +34,6 @@ public:
 
     MemoryBlock GetImageMemoryBlock(vk::Image image) const;
 
-    MemoryBlock GetAccelerationStructureMemoryBlock(vk::AccelerationStructureKHR accelerationStructure) const;
-
     ByteAccess MapMemory(const MemoryBlock& memoryBlock) const;
 
     void UnmapMemory(const MemoryBlock& memoryBlock) const;
@@ -46,16 +41,11 @@ public:
 private:
     VmaAllocator allocator = nullptr;
 
-    std::map<MemoryBlock, VmaAllocation> memoryAllocations;
-
     std::map<vk::Buffer, VmaAllocation> bufferAllocations;
     std::map<vk::Image, VmaAllocation> imageAllocations;
-    std::map<vk::AccelerationStructureKHR, VmaAllocation> accelerationStructureAllocations;
     
     template <class T>
     MemoryBlock GetMemoryBlock(T object, const std::map<T, VmaAllocation>& allocations) const;
-
-    void FreeMemory(const MemoryBlock& memoryBlock);
 };
 
 template <class T>

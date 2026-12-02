@@ -15,26 +15,6 @@ namespace Details
     }
 }
 
-bool MemoryBlock::operator==(const MemoryBlock& other) const
-{
-    return memory == other.memory && offset == other.offset && size == other.size;
-}
-
-bool MemoryBlock::operator<(const MemoryBlock& other) const
-{
-    if (memory == other.memory)
-    {
-        if (offset == other.offset)
-        {
-            return size < other.size;
-        }
-
-        return offset < other.offset;
-    }
-
-    return memory < other.memory;
-}
-
 MemoryManager::MemoryManager()
 {
     VmaAllocatorCreateInfo allocatorInfo = {};
@@ -126,11 +106,6 @@ MemoryBlock MemoryManager::GetImageMemoryBlock(vk::Image image) const
     return GetMemoryBlock(image, imageAllocations);
 }
 
-MemoryBlock MemoryManager::GetAccelerationStructureMemoryBlock(vk::AccelerationStructureKHR accelerationStructure) const
-{
-    return GetMemoryBlock(accelerationStructure, accelerationStructureAllocations);
-}
-
 ByteAccess MemoryManager::MapMemory(const MemoryBlock& memoryBlock) const
 {
     void* mappedMemory = nullptr;
@@ -146,14 +121,4 @@ ByteAccess MemoryManager::MapMemory(const MemoryBlock& memoryBlock) const
 void MemoryManager::UnmapMemory(const MemoryBlock& memoryBlock) const
 {
     VulkanContext::device->Get().unmapMemory(memoryBlock.memory);
-}
-
-void MemoryManager::FreeMemory(const MemoryBlock& memoryBlock)
-{
-    const auto it = memoryAllocations.find(memoryBlock);
-    Assert(it != memoryAllocations.end());
-
-    vmaFreeMemory(allocator, it->second);
-
-    memoryAllocations.erase(it);
 }

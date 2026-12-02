@@ -37,19 +37,7 @@ World space positions are restored from the depth, which is reversed to keep a p
 Scene lighting executes in compute shader and in general represents typical PBR. 
 Lighting consists of direct light: lighting from directional and point light sources, and indirect light. 
 For direct lighting there are simple hard shadows that are calculated using ray queries. 
-Indirect lighting aka global illumination uses preconvolved IBL textures and set of captured light probes that form a light volume.
-
-Light volume is generated according to the following steps:
-1. Detecting optimal positions for light probes depending on scene geometry
-2. Capturing a probe from each position into a cupemap using a path tracing method
-3. Converting probe cubemaps into an array of 3rd order spherical harmonics
-4. Generating a tetrahedral mesh from probes point cloud
-
-During runtime, the irradiance of the specific point is calculated by detecting the tetrahedron, 
-inside which this point is located, and interpolating this tetrahedron's 4 light probes using barycentric coordinates. 
-Specular part of indirect lighting is obtained by renormalizing IBL specular value using the light volume's irraidance.
-
-Light volume can be visualized.
+Indirect lighting uses preconvolved image-based lighting (IBL) textures.
 
 ## Gallery
 
