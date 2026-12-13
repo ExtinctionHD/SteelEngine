@@ -16,15 +16,15 @@ namespace Details
         for (const auto& requiredExtension : requiredExtensions)
         {
             const auto pred = [&requiredExtension](const auto& extension)
-                {
-                    return std::strcmp(extension.extensionName, requiredExtension) == 0;
-                };
+            {
+                return std::strcmp(extension.extensionName, requiredExtension) == 0;
+            };
 
             const auto it = std::ranges::find_if(extensions, pred);
 
             if (it == extensions.end())
             {
-                LOG_ERROR << "Required extension not found: " << requiredExtension << "\n";
+                LOG_ERROR << "Required extension not found: " << requiredExtension << std::endl;
                 return false;
             }
         }
@@ -40,15 +40,15 @@ namespace Details
         for (const auto& requiredLayer : requiredLayers)
         {
             const auto pred = [&requiredLayer](const auto& layer)
-                {
-                    return std::strcmp(layer.layerName, requiredLayer) == 0;
-                };
+            {
+                return std::strcmp(layer.layerName, requiredLayer) == 0;
+            };
 
             const auto it = std::ranges::find_if(layers, pred);
 
             if (it == layers.end())
             {
-                LOG_ERROR << "Required layer not found: " << requiredLayer << "\n";
+                LOG_ERROR << "Required layer not found: " << requiredLayer << std::endl;
                 return false;
             }
         }
@@ -62,7 +62,7 @@ namespace Details
         std::string message(pCallbackData->pMessage);
         message = message.substr(0, message.find("(http")); // remove link to vulkan docs
 
-        std::cout << "[VULKAN] " << message << "\n";
+        std::cout << "[VULKAN] " << message << std::endl;
 
         //Assert(false);
 
@@ -119,10 +119,10 @@ std::unique_ptr<Instance> Instance::Create(std::vector<const char*> requiredExte
     {
         debugUtilsMessenger = Details::CreateDebugUtilsMessenger(instance);
 
-        LOG_INFO << "Validation enabled" << "\n";
+        LOG_INFO << "Validation enabled" << std::endl;
     }
 
-    LOG_DEBUG << "Instance created" << "\n";
+    LOG_DEBUG << "Instance created" << std::endl;
 
     return std::unique_ptr<Instance>(new Instance(instance, debugUtilsMessenger));
 }

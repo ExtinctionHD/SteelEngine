@@ -16,7 +16,7 @@ namespace Details
                 .minFilter = vk::Filter::eLinear,
                 .mipmapMode = vk::SamplerMipmapMode::eLinear,
                 .addressMode = vk::SamplerAddressMode::eRepeat,
-            }
+            },
         },
         {
             DefaultSampler::eTexelClamp,
@@ -29,7 +29,7 @@ namespace Details
                 .minLod = 0.0f,
                 .maxLod = 0.0f,
                 .unnormalizedCoords = true,
-            }
+            },
         },
     };
 
@@ -61,7 +61,7 @@ namespace Details
             vk::ImageLayout::eTransferDstOptimal,
             PipelineBarrier{
                 SyncScope::kWaitForNone,
-                SyncScope::kTransferWrite
+                SyncScope::kTransferWrite,
             }
         };
 
@@ -86,30 +86,30 @@ namespace Details
         const BaseImage baseImage = ResourceContext::CreateBaseImage(description);
 
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
-                Details::UpdateImage(commandBuffer, baseImage.image, description, source.data);
-
-                if (description.mipLevelCount > 1)
                 {
-                    ImageHelpers::GenerateMipLevels(commandBuffer, baseImage.image,
+                    Details::UpdateImage(commandBuffer, baseImage.image, description, source.data);
+
+                    if (description.mipLevelCount > 1)
+                    {
+                        ImageHelpers::GenerateMipLevels(commandBuffer, baseImage.image,
+                                vk::ImageLayout::eTransferDstOptimal,
+                                vk::ImageLayout::eShaderReadOnlyOptimal);
+                    }
+                    else
+                    {
+                        const ImageLayoutTransition layoutTransition{
                             vk::ImageLayout::eTransferDstOptimal,
-                            vk::ImageLayout::eShaderReadOnlyOptimal);
-                }
-                else
-                {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eTransferDstOptimal,
-                        vk::ImageLayout::eShaderReadOnlyOptimal,
-                        PipelineBarrier{
-                            SyncScope::kTransferWrite,
-                            SyncScope::kBlockNone
-                        }
-                    };
+                            vk::ImageLayout::eShaderReadOnlyOptimal,
+                            PipelineBarrier{
+                                SyncScope::kTransferWrite,
+                                SyncScope::kBlockNone,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, baseImage.image,
-                            ImageHelpers::GetSubresourceRange(description), layoutTransition);
-                }
-            });
+                        ImageHelpers::TransitImageLayout(commandBuffer, baseImage.image,
+                                ImageHelpers::GetSubresourceRange(description), layoutTransition);
+                    }
+                });
 
         return baseImage;
     }
@@ -155,23 +155,26 @@ namespace Details
 
         std::map<DefaultTexture, BaseImage> defaultTextures;
 
-        defaultTextures.emplace(DefaultTexture::eBlack, CreateTextureImage(ImageSourceView{
-            GetByteView(blackTextureData),
-            kDefaultTextureExtent,
-            kDefaultTextureFormat,
-        }));
+        defaultTextures.emplace(DefaultTexture::eBlack,
+                CreateTextureImage(ImageSourceView{
+                    GetByteView(blackTextureData),
+                    kDefaultTextureExtent,
+                    kDefaultTextureFormat,
+                }));
 
-        defaultTextures.emplace(DefaultTexture::eWhite, CreateTextureImage(ImageSourceView{
-            GetByteView(whiteTextureData),
-            kDefaultTextureExtent,
-            kDefaultTextureFormat,
-        }));
+        defaultTextures.emplace(DefaultTexture::eWhite,
+                CreateTextureImage(ImageSourceView{
+                    GetByteView(whiteTextureData),
+                    kDefaultTextureExtent,
+                    kDefaultTextureFormat,
+                }));
 
-        defaultTextures.emplace(DefaultTexture::eNormal, CreateTextureImage(ImageSourceView{
-            GetByteView(normalTextureData),
-            kDefaultTextureExtent,
-            kDefaultTextureFormat,
-        }));
+        defaultTextures.emplace(DefaultTexture::eNormal,
+                CreateTextureImage(ImageSourceView{
+                    GetByteView(normalTextureData),
+                    kDefaultTextureExtent,
+                    kDefaultTextureFormat,
+                }));
 
         defaultTextures.emplace(DefaultTexture::eCheckered, CreateCheckeredTexture());
 
@@ -338,9 +341,9 @@ void TextureCache::ReleaseTexture(const Filepath& path, bool tryDestroy)
 void TextureCache::ReleaseTexture(const BaseImage& image, bool tryDestroy)
 {
     const auto pred = [&](const std::pair<Filepath, TextureEntry>& pair)
-        {
-            return pair.second.image.image == image.image;
-        };
+    {
+        return pair.second.image.image == image.image;
+    };
 
     const auto it = std::ranges::find_if(textureCache, pred);
 
@@ -383,9 +386,9 @@ bool TextureCache::TryDestroyTexture(const Filepath& path)
 bool TextureCache::TryDestroyTexture(const BaseImage& image)
 {
     const auto pred = [&](const std::pair<Filepath, TextureEntry>& pair)
-        {
-            return pair.second.image.image == image.image;
-        };
+    {
+        return pair.second.image.image == image.image;
+    };
 
     const auto it = std::ranges::find_if(textureCache, pred);
 

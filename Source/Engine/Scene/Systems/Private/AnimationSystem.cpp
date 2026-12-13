@@ -10,8 +10,7 @@ namespace Details
     static T GetValue(const glm::vec4& value)
     {
         static_assert(
-                std::is_same_v<T, glm::quat> ||
-                std::is_same_v<T, glm::vec3>);
+                std::is_same_v<T, glm::quat> || std::is_same_v<T, glm::vec3>);
 
         if constexpr (std::is_same_v<T, glm::quat>)
         {
@@ -27,8 +26,7 @@ namespace Details
     static T LerpValue(const glm::vec4& a, const glm::vec4 b, float t)
     {
         static_assert(
-                std::is_same_v<T, glm::quat> ||
-                std::is_same_v<T, glm::vec3>);
+                std::is_same_v<T, glm::quat> || std::is_same_v<T, glm::vec3>);
 
         if constexpr (std::is_same_v<T, glm::quat>)
         {
@@ -95,15 +93,15 @@ void AnimationSystem::Process(Scene& scene, float deltaSeconds)
     }
 
     scene.view<AnimationComponent>().each([&](auto& ac)
-        {
-            for (auto& animation : ac.animations)
             {
-                if (animation.update || animation.active)
+                for (auto& animation : ac.animations)
                 {
-                    ProcessAnimation(animation, scene, deltaSeconds);
+                    if (animation.update || animation.active)
+                    {
+                        ProcessAnimation(animation, scene, deltaSeconds);
+                    }
                 }
-            }
-        });
+            });
 }
 
 void AnimationSystem::ProcessAnimation(Animation& animation, Scene& scene, float deltaSeconds) const

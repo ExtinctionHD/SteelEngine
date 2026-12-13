@@ -30,20 +30,20 @@ vec4 GetBaseColor(Material material)
 
 vec3 GetNormal(Material material)
 {
-#if DOUBLE_SIDED
-    const vec3 V = normalize(GetPos(frame.cam) - inPos);
-    const vec3 polygonN = FaceForward(normalize(inNormal), V);
-#else
-    const vec3 polygonN = normalize(inNormal);
-#endif
+    #if DOUBLE_SIDED
+        const vec3 V = normalize(GetPos(frame.cam) - inPos);
+        const vec3 polygonN = FaceForward(normalize(inNormal), V);
+    #else
+        const vec3 polygonN = normalize(inNormal);
+    #endif
 
-#if NORMAL_MAPPING
-    vec3 normalSample = texture(materialTextures[nonuniformEXT(material.normalTexture)], inTexCoord).xyz * 2.0 - 1.0;
-    normalSample = normalize(normalSample * vec3(material.normalScale, material.normalScale, 1.0));
-    return normalize(TangentToWorld(normalSample, GetTBN(polygonN, inTangent)));
-#else
-    return polygonN;
-#endif
+    #if NORMAL_MAPPING
+        vec3 normalSample = texture(materialTextures[nonuniformEXT(material.normalTexture)], inTexCoord).xyz * 2.0 - 1.0;
+        normalSample = normalize(normalSample * vec3(material.normalScale, material.normalScale, 1.0));
+        return normalize(TangentToWorld(normalSample, GetTBN(polygonN, inTangent)));
+    #else
+        return polygonN;
+    #endif
 }
 
 vec3 GetEmission(Material material)

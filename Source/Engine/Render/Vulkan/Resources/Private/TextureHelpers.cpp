@@ -79,36 +79,36 @@ BaseImage PanoramaToCube::GenerateCubeImage(const BaseImage& panoramaImage,
     pipeline->FlushData();
 
     VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-        {
             {
-                const ImageLayoutTransition layoutTransition{
-                    vk::ImageLayout::eUndefined,
-                    vk::ImageLayout::eGeneral,
-                    PipelineBarrier{
-                        SyncScope::kWaitForNone,
-                        SyncScope::kComputeShaderWrite
-                    }
-                };
+                {
+                    const ImageLayoutTransition layoutTransition{
+                        vk::ImageLayout::eUndefined,
+                        vk::ImageLayout::eGeneral,
+                        PipelineBarrier{
+                            SyncScope::kWaitForNone,
+                            SyncScope::kComputeShaderWrite,
+                        }
+                    };
 
-                ImageHelpers::TransitImageLayout(commandBuffer, cubeImage.image,
-                        ImageHelpers::GetSubresourceRange(description), layoutTransition);
-            }
+                    ImageHelpers::TransitImageLayout(commandBuffer, cubeImage.image,
+                            ImageHelpers::GetSubresourceRange(description), layoutTransition);
+                }
 
-            pipeline->Bind(commandBuffer);
+                pipeline->Bind(commandBuffer);
 
-            const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(cubeExtent);
+                const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(cubeExtent);
 
-            for (uint32_t faceIndex = 0; faceIndex < ImageHelpers::kCubeFaceCount; ++faceIndex)
-            {
-                pipeline->BindDescriptorSlice(commandBuffer, faceIndex);
+                for (uint32_t faceIndex = 0; faceIndex < ImageHelpers::kCubeFaceCount; ++faceIndex)
+                {
+                    pipeline->BindDescriptorSlice(commandBuffer, faceIndex);
 
-                pipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
+                    pipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
 
-                commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
-            }
+                    commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
+                }
 
-            ImageHelpers::GenerateMipLevels(commandBuffer, cubeImage.image, vk::ImageLayout::eGeneral, finalLayout);
-        });
+                ImageHelpers::GenerateMipLevels(commandBuffer, cubeImage.image, vk::ImageLayout::eGeneral, finalLayout);
+            });
 
     for (const auto view : cubeFaceViews)
     {

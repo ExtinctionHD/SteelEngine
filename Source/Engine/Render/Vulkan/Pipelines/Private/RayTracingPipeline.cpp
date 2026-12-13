@@ -88,7 +88,7 @@ namespace Details
 
         return ResourceContext::CreateBuffer({
             .usage = bufferUsage,
-            .initialData = ByteView(shaderGroupsData)
+            .initialData = ByteView(shaderGroupsData),
         });
     }
 

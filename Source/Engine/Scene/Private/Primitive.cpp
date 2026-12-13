@@ -78,40 +78,42 @@ namespace Details
         SMikkTSpaceInterface interface{};
 
         interface.m_getNumFaces = [](const SMikkTSpaceContext* context)
-            {
-                return static_cast<int>(static_cast<ContextData*>(context->m_pUserData)->indices.size() / 3);
-            };
+        {
+            return static_cast<int>(static_cast<ContextData*>(context->m_pUserData)->indices.size() / 3);
+        };
 
-        interface.m_getNumVerticesOfFace = [](const SMikkTSpaceContext*, int) { return 3; };
+        interface.m_getNumVerticesOfFace = [](const SMikkTSpaceContext*, int)
+        {
+            return 3;
+        };
 
         interface.m_getPosition = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
-            {
-                const auto& data = *static_cast<ContextData*>(context->m_pUserData);
-                const auto& value = data.positions[data.GetIndex(face, vertex)];
-                std::copy_n(&value.x, 3, out);
-            };
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.positions[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 3, out);
+        };
 
         interface.m_getNormal = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
-            {
-                const auto& data = *static_cast<ContextData*>(context->m_pUserData);
-                const auto& value = data.normals[data.GetIndex(face, vertex)];
-                std::copy_n(&value.x, 3, out);
-            };
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.normals[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 3, out);
+        };
 
         interface.m_getTexCoord = [](const SMikkTSpaceContext* context, float out[], int face, int vertex)
-            {
-                const auto& data = *static_cast<ContextData*>(context->m_pUserData);
-                const auto& value = data.texCoords[data.GetIndex(face, vertex)];
-                std::copy_n(&value.x, 2, out);
-            };
+        {
+            const auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            const auto& value = data.texCoords[data.GetIndex(face, vertex)];
+            std::copy_n(&value.x, 2, out);
+        };
 
         interface.m_setTSpaceBasic = [](const SMikkTSpaceContext* context,
-                        const float tangent[], float sign, int face, int vertex)
-                    {
-                        auto& data = *static_cast<ContextData*>(context->m_pUserData);
-                        data.corners[static_cast<size_t>(face) * 3 + vertex] =
-                                glm::vec4(tangent[0], tangent[1], tangent[2], sign);
-                    };
+                                             const float tangent[], float sign, int face, int vertex)
+        {
+            auto& data = *static_cast<ContextData*>(context->m_pUserData);
+            data.corners[static_cast<size_t>(face) * 3 + vertex] = glm::vec4(tangent[0], tangent[1], tangent[2], sign);
+        };
 
         SMikkTSpaceContext context{ &interface, &data };
         const bool generated = genTangSpaceDefault(&context) != 0;
@@ -129,9 +131,9 @@ namespace Details
             const glm::vec4 tangent = data.corners[corner];
 
             auto found = std::find_if(candidates.begin(), candidates.end(), [&](uint32_t index)
-                {
-                    return tangents[index] == tangent;
-                });
+                    {
+                        return tangents[index] == tangent;
+                    });
 
             if (found != candidates.end())
             {
@@ -374,31 +376,31 @@ void Primitive::CreateBuffers()
     Assert(!indices.empty());
     indexBuffer = ResourceContext::CreateBuffer({
         .usage = indexUsage | (blasUsageRequired ? blasUsage : vk::BufferUsageFlags()),
-        .initialData = GetByteView(indices)
+        .initialData = GetByteView(indices),
     });
 
     Assert(!positions.empty());
     positionBuffer = ResourceContext::CreateBuffer({
         .usage = vertexUsage | (blasUsageRequired ? blasUsage : vk::BufferUsageFlags()),
-        .initialData = GetByteView(positions)
+        .initialData = GetByteView(positions),
     });
 
     Assert(!normals.empty());
     normalBuffer = ResourceContext::CreateBuffer({
         .usage = vertexUsage,
-        .initialData = GetByteView(normals)
+        .initialData = GetByteView(normals),
     });
 
     Assert(!tangents.empty());
     tangentBuffer = ResourceContext::CreateBuffer({
         .usage = vertexUsage,
-        .initialData = GetByteView(tangents)
+        .initialData = GetByteView(tangents),
     });
 
     Assert(!texCoords.empty());
     texCoordBuffer = ResourceContext::CreateBuffer({
         .usage = vertexUsage,
-        .initialData = GetByteView(texCoords)
+        .initialData = GetByteView(texCoords),
     });
 }
 

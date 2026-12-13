@@ -367,7 +367,7 @@ void ImageHelpers::GenerateMipLevels(vk::CommandBuffer commandBuffer, vk::Image 
             vk::ImageLayout::eTransferSrcOptimal,
             PipelineBarrier{
                 SyncScope::kWaitForAll,
-                SyncScope::kTransferRead
+                SyncScope::kTransferRead,
             }
         };
 
@@ -384,7 +384,7 @@ void ImageHelpers::GenerateMipLevels(vk::CommandBuffer commandBuffer, vk::Image 
             vk::ImageLayout::eTransferDstOptimal,
             PipelineBarrier{
                 SyncScope::kWaitForAll,
-                SyncScope::kTransferWrite
+                SyncScope::kTransferWrite,
             }
         };
 
@@ -423,7 +423,7 @@ void ImageHelpers::GenerateMipLevels(vk::CommandBuffer commandBuffer, vk::Image 
                 vk::ImageLayout::eTransferSrcOptimal,
                 PipelineBarrier{
                     SyncScope::kTransferWrite,
-                    SyncScope::kTransferRead
+                    SyncScope::kTransferRead,
                 }
             };
 
@@ -439,7 +439,7 @@ void ImageHelpers::GenerateMipLevels(vk::CommandBuffer commandBuffer, vk::Image 
             finalLayout,
             PipelineBarrier{
                 SyncScope::kTransferRead,
-                SyncScope::kBlockAll
+                SyncScope::kBlockAll,
             }
         };
 

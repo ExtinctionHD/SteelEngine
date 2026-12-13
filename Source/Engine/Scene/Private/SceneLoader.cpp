@@ -206,16 +206,16 @@ namespace Details
         using Enumerator = std::function<void(int32_t, entt::entity)>;
 
         const Enumerator enumerator = [&](int32_t nodeIndex, entt::entity parent)
+        {
+            const entt::entity entity = func(nodeIndex, parent);
+
+            const tinygltf::Node node = model.nodes[nodeIndex];
+
+            for (const auto& childIndex : node.children)
             {
-                const entt::entity entity = func(nodeIndex, parent);
-
-                const tinygltf::Node node = model.nodes[nodeIndex];
-
-                for (const auto& childIndex : node.children)
-                {
-                    enumerator(childIndex, entity);
-                }
-            };
+                enumerator(childIndex, entity);
+            }
+        };
 
         for (const auto& scene : model.scenes)
         {
@@ -257,18 +257,18 @@ namespace Details
         using Enumerator = std::function<void(int32_t, tinygltf::Value& value)>;
 
         const Enumerator enumerator = [&](int32_t nodeIndex, tinygltf::Value& value)
+        {
+            const tinygltf::Node node = model.nodes[nodeIndex];
+
+            auto& object = value.Get<tinygltf::Value::Object>();
+
+            object.emplace(node.name, GetObjectFromValue(node.extras));
+
+            for (const auto& childIndex : node.children)
             {
-                const tinygltf::Node node = model.nodes[nodeIndex];
-
-                auto& object = value.Get<tinygltf::Value::Object>();
-
-                object.emplace(node.name, GetObjectFromValue(node.extras));
-
-                for (const auto& childIndex : node.children)
-                {
-                    enumerator(childIndex, object.at(node.name));
-                }
-            };
+                enumerator(childIndex, object.at(node.name));
+            }
+        };
 
         const tinygltf::Node& configNode = model.nodes[configNodeIndex];
 
@@ -492,7 +492,8 @@ namespace Details
 
             return CameraComponent{
                 static_cast<float>(perspectiveCamera.yfov),
-                static_cast<float>(perspectiveCamera.aspectRatio), 1.0f,
+                static_cast<float>(perspectiveCamera.aspectRatio),
+                1.0f,
                 static_cast<float>(perspectiveCamera.znear),
                 static_cast<float>(perspectiveCamera.zfar),
             };
@@ -547,10 +548,10 @@ void SceneLoader::LoadModel(const Filepath& path) const
     LOG_SCOPE_TIMING;
 
     const auto imageLoader = [](tinygltf::Image*, const int, std::string*,
-            std::string*, int, int, const unsigned char*, int, void*)
-        {
-            return true;
-        };
+                                     std::string*, int, int, const unsigned char*, int, void*)
+    {
+        return true;
+    };
 
     tinygltf::TinyGLTF loader;
     loader.SetImageLoader(imageLoader, nullptr);
@@ -562,12 +563,12 @@ void SceneLoader::LoadModel(const Filepath& path) const
 
     if (!warnings.empty())
     {
-        LOG_WARNING << "Scene loaded with warnings:\n" << warnings;
+        LOG_WARNING << "Scene loaded with warnings: " << errors;
     }
 
     if (!errors.empty())
     {
-        LOG_ERROR << "Failed to load scene:\n" << errors;
+        LOG_ERROR << "Failed to load scene: " << errors;
     }
 
     Assert(result);
@@ -634,61 +635,61 @@ SceneLoader::EntityMap SceneLoader::AddEntities() const
     EntityMap entityMap;
 
     Details::EnumerateNodes(*model, [&](int32_t nodeIndex, entt::entity parent)
-        {
-            const tinygltf::Node& node = model->nodes[nodeIndex];
-
-            const entt::entity entity = scene.CreateEntity(parent, Details::RetrieveTransform(node));
-
-            entityMap.emplace(nodeIndex, entity);
-
-            if (!node.name.empty())
             {
-                scene.emplace<NameComponent>(entity, node.name);
-            }
+                const tinygltf::Node& node = model->nodes[nodeIndex];
 
-            if (node.mesh >= 0)
-            {
-                AddRenderComponent(entity, node);
-            }
+                const entt::entity entity = scene.CreateEntity(parent, Details::RetrieveTransform(node));
 
-            if (node.camera >= 0)
-            {
-                AddCameraComponent(entity, node);
-            }
+                entityMap.emplace(nodeIndex, entity);
 
-            if (node.extensions.contains("KHR_lights_punctual"))
-            {
-                AddLightComponent(entity, node);
-            }
+                if (!node.name.empty())
+                {
+                    scene.emplace<NameComponent>(entity, node.name);
+                }
 
-            if (node.extras.Has("environment"))
-            {
-                AddEnvironmentComponent(entity, node);
-            }
+                if (node.mesh >= 0)
+                {
+                    AddRenderComponent(entity, node);
+                }
 
-            if (node.extras.Has("scenePrefab"))
-            {
-                const Filepath scenePath(node.extras.Get("scenePrefab").Get<std::string>());
+                if (node.camera >= 0)
+                {
+                    AddCameraComponent(entity, node);
+                }
 
-                scene.EmplaceScenePrefab(Scene(scenePath), entity);
-            }
+                if (node.extensions.contains("KHR_lights_punctual"))
+                {
+                    AddLightComponent(entity, node);
+                }
 
-            if (node.extras.Has("sceneInstance"))
-            {
-                const std::string name = node.extras.Get("sceneInstance").Get<std::string>();
+                if (node.extras.Has("environment"))
+                {
+                    AddEnvironmentComponent(entity, node);
+                }
 
-                scene.EmplaceSceneInstance(scene.FindEntity(name), entity);
-            }
+                if (node.extras.Has("scenePrefab"))
+                {
+                    const Filepath scenePath(node.extras.Get("scenePrefab").Get<std::string>());
 
-            if (node.extras.Has("sceneSpawn"))
-            {
-                const std::string name = node.extras.Get("sceneSpawn").Get<std::string>();
+                    scene.EmplaceScenePrefab(Scene(scenePath), entity);
+                }
 
-                scene.CreateSceneInstance(scene.FindEntity(name), scene.GetEntityTransform(entity));
-            }
+                if (node.extras.Has("sceneInstance"))
+                {
+                    const std::string name = node.extras.Get("sceneInstance").Get<std::string>();
 
-            return entity;
-        });
+                    scene.EmplaceSceneInstance(scene.FindEntity(name), entity);
+                }
+
+                if (node.extras.Has("sceneSpawn"))
+                {
+                    const std::string name = node.extras.Get("sceneSpawn").Get<std::string>();
+
+                    scene.CreateSceneInstance(scene.FindEntity(name), scene.GetEntityTransform(entity));
+                }
+
+                return entity;
+            });
 
     return entityMap;
 }

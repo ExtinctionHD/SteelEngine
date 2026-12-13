@@ -54,9 +54,9 @@ ShaderManager::ShaderManager()
     ShaderCompiler::Initialize();
 
     Details::shadersDirectoryCVar.SetCallback([&](const CVarString&)
-        {
-            baseDirectory = Filepath(Details::shadersDirectory);
-        });
+            {
+                baseDirectory = Filepath(Details::shadersDirectory);
+            });
 }
 
 ShaderManager::~ShaderManager()

@@ -137,9 +137,9 @@ template <class TInst, class TFunc>
 auto MakeFunction(TInst* instance, TFunc&& function)
 {
     return [instance, function](auto&&... args)
-        {
-            return (instance->*function)(std::forward<decltype(args)>(args)...);
-        };
+    {
+        return (instance->*function)(std::forward<decltype(args)>(args)...);
+    };
 }
 
 template <class T>

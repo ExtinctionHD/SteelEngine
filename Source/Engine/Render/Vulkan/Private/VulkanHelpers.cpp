@@ -305,7 +305,8 @@ void VulkanHelpers::WaitForFences(vk::Device device, std::vector<vk::Fence> fenc
 {
     constexpr uint64_t timeout = std::numeric_limits<uint64_t>::max();
 
-    while (device.waitForFences(fences, true, timeout) == vk::Result::eTimeout) {}
+    while (device.waitForFences(fences, true, timeout) == vk::Result::eTimeout)
+    {}
 }
 
 void VulkanHelpers::InsertMemoryBarrier(vk::CommandBuffer commandBuffer, const PipelineBarrier& barrier)

@@ -61,8 +61,8 @@ namespace Details
         const std::vector<PipelineBarrier> followingDependencies{
             PipelineBarrier{
                 SyncScope::kColorAttachmentWrite | SyncScope::kDepthStencilAttachmentWrite,
-                SyncScope::kComputeShaderRead
-            }
+                SyncScope::kComputeShaderRead,
+            },
         };
 
         std::unique_ptr<RenderPass> renderPass = RenderPass::Create(description,
@@ -93,8 +93,7 @@ namespace Details
             views.push_back(view);
         }
 
-        return VulkanHelpers::CreateFramebuffers(device,
-                renderPass.Get(), gBuffer.GetExtent(), {}, views).front();
+        return VulkanHelpers::CreateFramebuffers(device, renderPass.Get(), gBuffer.GetExtent(), {}, views).front();
     }
 
     static std::unique_ptr<MaterialPipelineCache> CreatePipelineCache(const RenderPass& renderPass)

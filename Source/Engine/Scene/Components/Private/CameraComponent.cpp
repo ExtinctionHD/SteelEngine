@@ -127,7 +127,7 @@ namespace Details
 
         const Frustum::Corners corners{
             nearTopLeft, nearTopRight, nearBottomRight, nearBottomLeft,
-            farTopLeft, farTopRight, farBottomRight, farBottomLeft,
+            farTopLeft, farTopRight, farBottomRight, farBottomLeft
         };
 
         const Frustum::Planes planes{
@@ -151,11 +151,11 @@ bool Frustum::Intersect(const Sphere& sphere) const
     }
 
     return !std::ranges::any_of(planes.GetArray(), [&](const auto& plane)
-        {
-            const float distance = glm::dot(plane.normal, sphere.center) + plane.d;
+            {
+                const float distance = glm::dot(plane.normal, sphere.center) + plane.d;
 
-            return distance < -sphere.radius;
-        });
+                return distance < -sphere.radius;
+            });
 }
 
 glm::mat4 CameraComponent::GetProjMatrix() const

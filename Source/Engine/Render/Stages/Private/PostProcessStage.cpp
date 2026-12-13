@@ -55,8 +55,8 @@ void PostProcessStage::Render(vk::CommandBuffer commandBuffer, uint32_t imageInd
         vk::ImageLayout::eGeneral,
         PipelineBarrier{
             SyncScope::kWaitForNone,
-            SyncScope::kComputeShaderWrite
-        }
+            SyncScope::kComputeShaderWrite,
+        },
     };
 
     ImageHelpers::TransitImageLayout(commandBuffer, swapchainImage, ImageHelpers::kFlatColor, layoutTransition);

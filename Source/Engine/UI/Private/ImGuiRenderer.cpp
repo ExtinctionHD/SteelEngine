@@ -110,7 +110,10 @@ namespace Details
         initInfo.ImageCount = VulkanContext::swapchain->GetImageCount();
         initInfo.PipelineInfoMain.RenderPass = renderPass;
         initInfo.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-        initInfo.CheckVkResultFn = [](VkResult result) { Assert(result == VK_SUCCESS); };
+        initInfo.CheckVkResultFn = [](VkResult result)
+        {
+            Assert(result == VK_SUCCESS);
+        };
 
         ImGui_ImplVulkan_Init(&initInfo);
     }

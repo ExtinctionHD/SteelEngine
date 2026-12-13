@@ -56,9 +56,13 @@ Indirect lighting uses preconvolved image-based lighting (IBL) textures.
 
 ## External Libs
 
-See [Dependencies.md](Dependencies.md)
+See the [dependency list](Docs/DEPENDENCIES.md).
 
-## C/C++ Formatting
+## Code Style
+
+- [C++ style](Docs/CODE_STYLE.md)
+- [Shader style](Docs/SHADER_STYLE.md)
+- [Blank lines and code grouping](Docs/BLANK_LINES.md)
 
 The engine's C/C++ formatting rules are in `Source/.clang-format`.
 

@@ -8,6 +8,12 @@ C++20 Vulkan renderer with hybrid rendering and path tracing.
 - Render stages — `Source/Engine/Render/Stages/`
 - GLSL shaders — `Source/Shaders/`
 
+## Code style
+
+- [C++ style](Docs/CODE_STYLE.md)
+- [Shader style](Docs/SHADER_STYLE.md)
+- Follow [blank lines and code grouping](Docs/BLANK_LINES.md) when writing or editing C++ and GLSL.
+
 ## Build
 
 Run preset commands from the repository root. The Windows preset uses Visual Studio 2026 x64 and the Vulkan SDK.

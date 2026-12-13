@@ -95,9 +95,11 @@ bool AABBox::Intersect(const AABBox& other) const
         return false;
     }
 
+    // clang-format off
     if ((max.x < other.min.x) || (min.x > other.max.x) ||
         (max.y < other.min.y) || (min.y > other.max.y) ||
         (max.z < other.min.z) || (min.z > other.max.z))
+    // clang-format on
     {
         return false;
     }

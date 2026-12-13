@@ -194,14 +194,14 @@ Bytes GetBytes(Types... values)
 
     uint32_t offset = 0;
     const auto func = [&](const auto& value)
-        {
-            const uint32_t size = static_cast<uint32_t>(sizeof(value));
+    {
+        const uint32_t size = static_cast<uint32_t>(sizeof(value));
 
-            bytes.resize(offset + size);
-            std::memcpy(bytes.data() + offset, &value, size);
+        bytes.resize(offset + size);
+        std::memcpy(bytes.data() + offset, &value, size);
 
-            offset += size;
-        };
+        offset += size;
+    };
 
     (func(values), ...);
 

@@ -15,12 +15,13 @@
 namespace gpu
 {
     using namespace glm;
+
 #define CHECK_ALIGNMENT(Struct) static_assert(sizeof(Struct) % sizeof(vec4) == 0)
 #endif
 
 #ifdef __cplusplus
-#define START_ENUM(Name) enum class Name {
-#define END_ENUM() }
+    #define START_ENUM(Name) enum class Name {
+    #define END_ENUM() }
 #else
     #define START_ENUM(Name)  const uint
     #define END_ENUM() 

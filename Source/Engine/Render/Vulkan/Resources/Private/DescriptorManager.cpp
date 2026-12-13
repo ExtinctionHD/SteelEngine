@@ -113,8 +113,7 @@ vk::DescriptorSetLayout DescriptorManager::GetDescriptorSetLayout(const Descript
         return it->second;
     }
 
-    constexpr vk::DescriptorSetLayoutCreateFlags createFlags =
-            vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
+    constexpr vk::DescriptorSetLayoutCreateFlags createFlags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
 
     const std::vector<vk::DescriptorSetLayoutBinding> bindings = Details::GetBindings(description);
     const std::vector<vk::DescriptorBindingFlags> bindingFlags = Details::GetBindingFlags(description);

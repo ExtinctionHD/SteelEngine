@@ -383,9 +383,9 @@ int32_t Scene::GetSunLightIndex() const
     const auto lightsView = view<LightComponent>();
 
     const auto it = std::ranges::find_if(lightsView, [&](entt::entity entity)
-        {
-            return SunLightEntity(entity) == ctx().get<SunLightEntity>();
-        });
+            {
+                return SunLightEntity(entity) == ctx().get<SunLightEntity>();
+            });
 
     if (it != lightsView.end())
     {

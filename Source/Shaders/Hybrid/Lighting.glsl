@@ -89,85 +89,85 @@
 
 vec3 ComputeDirectLighting(vec3 p, vec3 N, vec3 V, float NoV, vec3 baseColor, vec3 F0, float roughness, float metallic)
 {
-#if DEBUG_VIEW_DIRECT_LIGHTING
-    vec3 directLighting = vec3(0.0);
-    for (uint i = 0; i < min(lightCount, MAX_LIGHT_COUNT); ++i)
-    {
-        const Light light = lights[i];
-
-        const float a = roughness * roughness;
-        const float a2 = a * a;
-
-        const vec3 lightDir = p * light.location.w - light.location.xyz;
-
-        const float distToLight = Select(RAY_MAX_T, length(lightDir), light.location.w);
-        const float attenuation = Select(1.0, Rcp(Pow2(distToLight)), light.location.w);
-
-        const vec3 L = normalize(-lightDir);
-        const vec3 H = normalize(L + V);
-
-        const float NoL = CosThetaWorld(N, L);
-        const float NoH = CosThetaWorld(N, H);
-        const float VoH = max(dot(V, H), 0.0);
-
-        const float irradiance = attenuation * NoL * Luminance(light.radiance);
-
-        if (irradiance > EPSILON)
+    #if DEBUG_VIEW_DIRECT_LIGHTING
+        vec3 directLighting = vec3(0.0);
+        for (uint i = 0; i < min(lightCount, MAX_LIGHT_COUNT); ++i)
         {
-            const float D = D_GGX(a2, NoH);
-            const vec3 F = F_Schlick(F0, VoH);
-            const float Vis = Vis_Schlick(a, NoV, NoL);
-            
-            const vec3 kD = mix(vec3(1.0) - F, vec3(0.0), metallic);
-            
-            const vec3 diffuse = kD * Diffuse_Lambert(baseColor);
-            const vec3 specular = D * F * Vis;
+            const Light light = lights[i];
 
-            Ray ray;
-            ray.origin = p + N * BIAS;
-            ray.dir = L;
-            ray.TMin = RAY_MIN_T;
-            ray.TMax = distToLight;
+            const float a = roughness * roughness;
+            const float a2 = a * a;
+
+            const vec3 lightDir = p * light.location.w - light.location.xyz;
+
+            const float distToLight = Select(RAY_MAX_T, length(lightDir), light.location.w);
+            const float attenuation = Select(1.0, Rcp(Pow2(distToLight)), light.location.w);
+
+            const vec3 L = normalize(-lightDir);
+            const vec3 H = normalize(L + V);
+
+            const float NoL = CosThetaWorld(N, L);
+            const float NoH = CosThetaWorld(N, H);
+            const float VoH = max(dot(V, H), 0.0);
+
+            const float irradiance = attenuation * NoL * Luminance(light.radiance);
+
+            if (irradiance > EPSILON)
+            {
+                const float D = D_GGX(a2, NoH);
+                const vec3 F = F_Schlick(F0, VoH);
+                const float Vis = Vis_Schlick(a, NoV, NoL);
             
-            #if RAY_TRACING_ENABLED
-                const float shadow = IsMiss(TraceRay(ray)) ? 0.0 : 1.0;
-            #else
-                const float shadow = 0.0;
-            #endif
+                const vec3 kD = mix(vec3(1.0) - F, vec3(0.0), metallic);
+            
+                const vec3 diffuse = kD * Diffuse_Lambert(baseColor);
+                const vec3 specular = D * F * Vis;
 
-            const vec3 lighting = NoL * light.radiance * (1.0 - shadow) * attenuation;
+                Ray ray;
+                ray.origin = p + N * BIAS;
+                ray.dir = L;
+                ray.TMin = RAY_MIN_T;
+                ray.TMax = distToLight;
+            
+                #if RAY_TRACING_ENABLED
+                    const float shadow = IsMiss(TraceRay(ray)) ? 0.0 : 1.0;
+                #else
+                    const float shadow = 0.0;
+                #endif
 
-            directLighting += ComposeBRDF(diffuse, specular) * lighting;
+                const vec3 lighting = NoL * light.radiance * (1.0 - shadow) * attenuation;
+
+                directLighting += ComposeBRDF(diffuse, specular) * lighting;
+            }
         }
-    }
-    return directLighting;
-#else
-    return vec3(0.0);
-#endif
+        return directLighting;
+    #else
+        return vec3(0.0);
+    #endif
 }
 
 vec3 ComputeIndirectLighting(vec3 p, vec3 N, vec3 V, float NoV, vec3 baseColor, vec3 F0, float roughness, float metallic, float occlusion)
 {
-#if DEBUG_VIEW_INDIRECT_LIGHTING
-    const vec3 irradiance = texture(irradianceMap, N).rgb;
-    const vec3 specularNorm = vec3(1.0);
+    #if DEBUG_VIEW_INDIRECT_LIGHTING
+        const vec3 irradiance = texture(irradianceMap, N).rgb;
+        const vec3 specularNorm = vec3(1.0);
 
-    const vec3 kS = F_SchlickRoughness(F0, NoV, roughness);
-    const vec3 kD = mix(vec3(1.0) - kS, vec3(0.0), metallic);
+        const vec3 kS = F_SchlickRoughness(F0, NoV, roughness);
+        const vec3 kD = mix(vec3(1.0) - kS, vec3(0.0), metallic);
 
-    const vec3 R = -reflect(V, N);
-    const float lod = roughness * (textureQueryLevels(reflectionMap) - 1);
-    const vec3 reflection = textureLod(reflectionMap, R, lod).rgb;
+        const vec3 R = -reflect(V, N);
+        const float lod = roughness * (textureQueryLevels(reflectionMap) - 1);
+        const vec3 reflection = textureLod(reflectionMap, R, lod).rgb;
 
-    const vec2 scaleOffset = texture(specularLut, vec2(NoV, roughness)).xy;
+        const vec2 scaleOffset = texture(specularLut, vec2(NoV, roughness)).xy;
     
-    const vec3 diffuse = kD * irradiance * baseColor;
-    const vec3 specular = (F0 * scaleOffset.x + scaleOffset.y) * reflection;
+        const vec3 diffuse = kD * irradiance * baseColor;
+        const vec3 specular = (F0 * scaleOffset.x + scaleOffset.y) * reflection;
     
-    return ComposeBRDF(diffuse, specular * specularNorm) * occlusion;
-#else
-    return vec3(0.0);
-#endif
+        return ComposeBRDF(diffuse, specular * specularNorm) * occlusion;
+    #else
+        return vec3(0.0);
+    #endif
 }
 
 #endif

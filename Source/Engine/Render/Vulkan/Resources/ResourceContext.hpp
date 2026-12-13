@@ -86,9 +86,9 @@ public:
     static void DestroyResourceSafe(T resource)
     {
         RenderContext::frameLoop->DestroyResource([resource]()
-            {
-                DestroyResource(resource);
-            });
+                {
+                    DestroyResource(resource);
+                });
     }
 
 private:

@@ -8,7 +8,7 @@ class Scene;
 struct KeyInput;
 
 class CameraSystem
-        : public System
+    : public System
 {
 public:
     struct Parameters

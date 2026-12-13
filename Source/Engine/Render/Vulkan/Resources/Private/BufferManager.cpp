@@ -57,10 +57,10 @@ vk::Buffer BufferManager::CreateBuffer(const BufferDescription& description)
     if (bufferDescription.initialData.data)
     {
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
-                ResourceContext::UpdateBuffer(commandBuffer,
-                        buffer, BufferUpdate{ bufferDescription.initialData });
-            });
+                {
+                    ResourceContext::UpdateBuffer(commandBuffer,
+                            buffer, BufferUpdate{ bufferDescription.initialData });
+                });
     }
 
     return buffer;

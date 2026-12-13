@@ -191,9 +191,9 @@ std::vector<uint32_t> ShaderCompiler::Compile(const std::string& glslCode,
     shader.setStrings(&glslCodeCStr, 1);
 
     if (!shader.parse(&Details::kDefaultResource, Details::kDefaultVersion,
-            false, Details::kDefaultMessages, includer))
+                false, Details::kDefaultMessages, includer))
     {
-        LOG_ERROR << "Failed to parse shader:\n" << shader.getInfoLog() << shader.getInfoDebugLog() << "\n";
+        LOG_ERROR << "Failed to parse shader: " << shader.getInfoLog() << shader.getInfoDebugLog() << std::endl;
         Assert(false);
     }
 
@@ -202,7 +202,7 @@ std::vector<uint32_t> ShaderCompiler::Compile(const std::string& glslCode,
 
     if (!program.link(Details::kDefaultMessages))
     {
-        LOG_ERROR << "Failed to link shader:\n" << shader.getInfoLog() << shader.getInfoDebugLog() << "\n";
+        LOG_ERROR << "Failed to link shader: " << shader.getInfoLog() << shader.getInfoDebugLog() << std::endl;
         Assert(false);
     }
 
@@ -213,7 +213,7 @@ std::vector<uint32_t> ShaderCompiler::Compile(const std::string& glslCode,
     const std::string messages = logger.getAllMessages();
     if (!messages.empty())
     {
-        LOG_INFO << "Spirv compiler messages:\n" << messages;
+        LOG_INFO << "Spirv compiler messages: " << messages;
     }
 
     return spirv;

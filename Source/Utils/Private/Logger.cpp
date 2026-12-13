@@ -26,22 +26,23 @@ ScopeTimingLogger::ScopeTimingLogger(const ScopeTimingMessage& aMessage)
     : message(aMessage.GetText())
     , startTime(std::chrono::steady_clock::now())
 {
-    LOG_INFO << std::string(Details::scopeDepth * 2, ' ') << message << " started\n";
+    LOG_INFO << std::string(Details::scopeDepth * 2, ' ') << message << " started" << std::endl;
 
     ++Details::scopeDepth;
 }
 
 ScopeTimingLogger::~ScopeTimingLogger()
 {
-    const double milliseconds = std::chrono::duration<double, std::milli>(
-            std::chrono::steady_clock::now() - startTime).count();
+    const auto elapsed = std::chrono::steady_clock::now() - startTime;
+
+    const double milliseconds = std::chrono::duration<double, std::milli>(elapsed).count();
 
     --Details::scopeDepth;
 
     std::ostringstream duration;
     duration << std::fixed << std::setprecision(1) << milliseconds;
 
-    LOG_INFO << std::string(Details::scopeDepth * 2, ' ') << message << ": " << duration.str() << " ms\n";
+    LOG_INFO << std::string(Details::scopeDepth * 2, ' ') << message << ": " << duration.str() << " ms" << std::endl;
 }
 
 ProgressLogger::ProgressLogger(const std::string& aName, float aDeltaSeconds)

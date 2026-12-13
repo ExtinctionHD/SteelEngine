@@ -12,28 +12,28 @@ namespace Details
     static void SaveCVarsToFile(ini::IniFile& file)
     {
         ConsoleVariable<T>::Enumerate([&](const ConsoleVariable<T>& cvar)
-            {
-                bool found = false;
-
-                for (auto& [name, section] : file)
                 {
-                    if (const auto it = section.find(cvar.GetKey()); it != section.end())
+                    bool found = false;
+
+                    for (auto& [name, section] : file)
                     {
-                        auto& [key, value] = *it;
+                        if (const auto it = section.find(cvar.GetKey()); it != section.end())
+                        {
+                            auto& [key, value] = *it;
 
-                        value = cvar.GetValue();
+                            value = cvar.GetValue();
 
-                        found = true;
+                            found = true;
 
-                        break;
+                            break;
+                        }
                     }
-                }
 
-                if (!found)
-                {
-                    file[kSectionName][cvar.GetKey()] = cvar.GetValue();
-                }
-            });
+                    if (!found)
+                    {
+                        file[kSectionName][cvar.GetKey()] = cvar.GetValue();
+                    }
+                });
     }
 }
 
@@ -42,7 +42,7 @@ void CVarHelpers::LoadConfig(const Filepath& path)
     ini::IniFile file;
     file.load(path.GetAbsolute());
 
-    for (const auto& [name , section] : file)
+    for (const auto& [name, section] : file)
     {
         for (const auto& [key, value] : section)
         {

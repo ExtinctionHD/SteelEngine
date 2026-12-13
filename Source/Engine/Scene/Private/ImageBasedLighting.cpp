@@ -80,7 +80,7 @@ namespace Details
         return ResourceContext::CreateBaseImage({
             .format = vk::Format::eR16G16Sfloat,
             .extent = kSpecularLutExtent,
-            .usage = usage
+            .usage = usage,
         });
     }
 
@@ -99,43 +99,43 @@ namespace Details
         pipeline->FlushData();
 
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
                 {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eUndefined,
-                        vk::ImageLayout::eGeneral,
-                        PipelineBarrier{
-                            SyncScope::kWaitForNone,
-                            SyncScope::kComputeShaderWrite
-                        }
-                    };
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eUndefined,
+                            vk::ImageLayout::eGeneral,
+                            PipelineBarrier{
+                                SyncScope::kWaitForNone,
+                                SyncScope::kComputeShaderWrite,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, specularLut.image,
-                            ImageHelpers::kFlatColor, layoutTransition);
-                }
+                        ImageHelpers::TransitImageLayout(commandBuffer, specularLut.image,
+                                ImageHelpers::kFlatColor, layoutTransition);
+                    }
 
-                pipeline->Bind(commandBuffer);
+                    pipeline->Bind(commandBuffer);
 
-                pipeline->BindDescriptorSlice(commandBuffer);
+                    pipeline->BindDescriptorSlice(commandBuffer);
 
-                const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(kSpecularLutExtent);
+                    const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(kSpecularLutExtent);
 
-                commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
+                    commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
 
-                {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eGeneral,
-                        vk::ImageLayout::eShaderReadOnlyOptimal,
-                        PipelineBarrier{
-                            SyncScope::kComputeShaderWrite,
-                            SyncScope::kBlockNone
-                        }
-                    };
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eGeneral,
+                            vk::ImageLayout::eShaderReadOnlyOptimal,
+                            PipelineBarrier{
+                                SyncScope::kComputeShaderWrite,
+                                SyncScope::kBlockNone,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, specularLut.image,
-                            ImageHelpers::kFlatColor, layoutTransition);
-                }
-            });
+                        ImageHelpers::TransitImageLayout(commandBuffer, specularLut.image,
+                                ImageHelpers::kFlatColor, layoutTransition);
+                    }
+                });
 
         VulkanHelpers::SetObjectName(VulkanContext::device->Get(), specularLut.image, "SpecularLut");
 
@@ -169,7 +169,7 @@ namespace Details
         return ResourceContext::CreateCubeImage({
             .format = format,
             .extent = extent,
-            .usage = usage
+            .usage = usage,
         });
     }
 
@@ -181,7 +181,7 @@ namespace Details
             .format = format,
             .extent = extent,
             .mipLevelCount = ImageHelpers::CalculateMipLevelCount(extent),
-            .usage = usage
+            .usage = usage,
         });
     }
 
@@ -199,7 +199,7 @@ namespace Details
                 reflectionViews[mipLevel][faceIndex] = ResourceContext::CreateImageView({
                     .image = cubeImage.image,
                     .viewType = vk::ImageViewType::e2D,
-                    .subresourceRange = subresourceRange
+                    .subresourceRange = subresourceRange,
                 });
             }
         }
@@ -244,47 +244,47 @@ Texture ImageBasedLighting::GenerateIrradiance(const Texture& cubemap) const
     for (uint32_t faceIndex = 0; faceIndex < ImageHelpers::kCubeFaceCount; ++faceIndex)
     {
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
-                if (faceIndex == 0)
                 {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eUndefined,
-                        vk::ImageLayout::eGeneral,
-                        PipelineBarrier{
-                            SyncScope::kWaitForNone,
-                            SyncScope::kComputeShaderWrite
-                        }
-                    };
+                    if (faceIndex == 0)
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eUndefined,
+                            vk::ImageLayout::eGeneral,
+                            PipelineBarrier{
+                                SyncScope::kWaitForNone,
+                                SyncScope::kComputeShaderWrite,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, irradianceImage.image,
-                            ImageHelpers::kCubeColor, layoutTransition);
-                }
+                        ImageHelpers::TransitImageLayout(commandBuffer, irradianceImage.image,
+                                ImageHelpers::kCubeColor, layoutTransition);
+                    }
 
-                irradiancePipeline->Bind(commandBuffer);
+                    irradiancePipeline->Bind(commandBuffer);
 
-                irradiancePipeline->BindDescriptorSlice(commandBuffer, faceIndex);
+                    irradiancePipeline->BindDescriptorSlice(commandBuffer, faceIndex);
 
-                irradiancePipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
+                    irradiancePipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
 
-                const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(irradianceExtent);
+                    const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(irradianceExtent);
 
-                commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
+                    commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
 
-                if (faceIndex == ImageHelpers::kCubeFaceCount - 1)
-                {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eGeneral,
-                        vk::ImageLayout::eShaderReadOnlyOptimal,
-                        PipelineBarrier{
-                            SyncScope::kComputeShaderWrite,
-                            SyncScope::kBlockNone
-                        }
-                    };
+                    if (faceIndex == ImageHelpers::kCubeFaceCount - 1)
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eGeneral,
+                            vk::ImageLayout::eShaderReadOnlyOptimal,
+                            PipelineBarrier{
+                                SyncScope::kComputeShaderWrite,
+                                SyncScope::kBlockNone,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, irradianceImage.image,
-                            ImageHelpers::kCubeColor, layoutTransition);
-                }
-            });
+                        ImageHelpers::TransitImageLayout(commandBuffer, irradianceImage.image,
+                                ImageHelpers::kCubeColor, layoutTransition);
+                    }
+                });
     }
 
     for (const auto view : irradianceFaceViews)
@@ -332,59 +332,59 @@ Texture ImageBasedLighting::GenerateReflection(const Texture& cubemap) const
     for (uint32_t mipLevel = 0; mipLevel < reflectionDescription.mipLevelCount; ++mipLevel)
     {
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
-                if (mipLevel == 0)
                 {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eUndefined,
-                        vk::ImageLayout::eGeneral,
-                        PipelineBarrier{
-                            SyncScope::kWaitForNone,
-                            SyncScope::kComputeShaderWrite
-                        }
-                    };
+                    if (mipLevel == 0)
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eUndefined,
+                            vk::ImageLayout::eGeneral,
+                            PipelineBarrier{
+                                SyncScope::kWaitForNone,
+                                SyncScope::kComputeShaderWrite,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, reflectionImage.image,
-                            reflectionSubresourceRange, layoutTransition);
-                }
+                        ImageHelpers::TransitImageLayout(commandBuffer, reflectionImage.image,
+                                reflectionSubresourceRange, layoutTransition);
+                    }
 
-                reflectionPipeline->Bind(commandBuffer);
+                    reflectionPipeline->Bind(commandBuffer);
 
-                for (uint32_t faceIndex = 0; faceIndex < ImageHelpers::kCubeFaceCount; ++faceIndex)
-                {
-                    const uint32_t sliceIndex = mipLevel * ImageHelpers::kCubeFaceCount + faceIndex;
+                    for (uint32_t faceIndex = 0; faceIndex < ImageHelpers::kCubeFaceCount; ++faceIndex)
+                    {
+                        const uint32_t sliceIndex = mipLevel * ImageHelpers::kCubeFaceCount + faceIndex;
 
-                    reflectionPipeline->BindDescriptorSlice(commandBuffer, sliceIndex);
+                        reflectionPipeline->BindDescriptorSlice(commandBuffer, sliceIndex);
 
-                    const float maxMipLevel = static_cast<float>(reflectionDescription.mipLevelCount - 1);
-                    const float roughness = static_cast<float>(mipLevel) / maxMipLevel;
+                        const float maxMipLevel = static_cast<float>(reflectionDescription.mipLevelCount - 1);
+                        const float roughness = static_cast<float>(mipLevel) / maxMipLevel;
 
-                    reflectionPipeline->PushConstant(commandBuffer, "roughness", roughness);
-                    reflectionPipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
+                        reflectionPipeline->PushConstant(commandBuffer, "roughness", roughness);
+                        reflectionPipeline->PushConstant(commandBuffer, "faceIndex", faceIndex);
 
-                    const vk::Extent2D mipLevelExtent
-                            = ImageHelpers::CalculateMipLevelExtent(reflectionExtent, mipLevel);
+                        const vk::Extent2D mipLevelExtent
+                                = ImageHelpers::CalculateMipLevelExtent(reflectionExtent, mipLevel);
 
-                    const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(mipLevelExtent);
+                        const glm::uvec3 groupCount = PipelineHelpers::CalculateWorkGroupCount(mipLevelExtent);
 
-                    commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
-                }
+                        commandBuffer.dispatch(groupCount.x, groupCount.y, groupCount.z);
+                    }
 
-                if (mipLevel == reflectionDescription.mipLevelCount - 1)
-                {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eGeneral,
-                        vk::ImageLayout::eShaderReadOnlyOptimal,
-                        PipelineBarrier{
-                            SyncScope::kComputeShaderWrite,
-                            SyncScope::kBlockNone
-                        }
-                    };
+                    if (mipLevel == reflectionDescription.mipLevelCount - 1)
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eGeneral,
+                            vk::ImageLayout::eShaderReadOnlyOptimal,
+                            PipelineBarrier{
+                                SyncScope::kComputeShaderWrite,
+                                SyncScope::kBlockNone,
+                            }
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, reflectionImage.image,
-                            reflectionSubresourceRange, layoutTransition);
-                }
-            });
+                        ImageHelpers::TransitImageLayout(commandBuffer, reflectionImage.image,
+                                reflectionSubresourceRange, layoutTransition);
+                    }
+                });
     }
 
     VulkanHelpers::SetObjectName(VulkanContext::device->Get(), reflectionImage.image, "ReflectionMap");

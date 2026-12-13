@@ -111,10 +111,10 @@ void Engine::Run()
             imGuiRenderer->Build(scene.get(), deltaSeconds);
 
             RenderContext::frameLoop->Draw([](vk::CommandBuffer commandBuffer, uint32_t imageIndex)
-                {
-                    sceneRenderer->Render(commandBuffer, imageIndex);
-                    imGuiRenderer->Render(commandBuffer, imageIndex);
-                });
+                    {
+                        sceneRenderer->Render(commandBuffer, imageIndex);
+                        imGuiRenderer->Render(commandBuffer, imageIndex);
+                    });
         }
 
         if (scene)
@@ -156,9 +156,9 @@ void Engine::AddEventHandler(EventType type, const std::function<void()>& handle
 {
     std::vector<EventHandler>& eventHandlers = eventMap[type];
     eventHandlers.emplace_back([handler](std::any)
-        {
-            handler();
-        });
+            {
+                handler();
+            });
 }
 
 void Engine::HandleResizeEvent(const vk::Extent2D& extent)

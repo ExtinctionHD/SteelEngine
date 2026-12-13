@@ -123,9 +123,9 @@ namespace Details
 
         std::vector<cy::Vec2f> inputPoints(sampleCount * 10);
         std::ranges::generate(inputPoints, [&]()
-            {
-                return cy::Vec2f(distribution(rng), distribution(rng));
-            });
+                {
+                    return cy::Vec2f(distribution(rng), distribution(rng));
+                });
 
         std::vector<cy::Vec2f> outputPoints(sampleCount);
 
@@ -136,9 +136,9 @@ namespace Details
 
         std::vector<glm::vec2> result(sampleCount);
         std::ranges::transform(outputPoints, result.begin(), [](const cy::Vec2f& point)
-            {
-                return glm::vec2(point.x, point.y);
-            });
+                {
+                    return glm::vec2(point.x, point.y);
+                });
 
         return result;
     }
@@ -177,14 +177,14 @@ namespace Details
         atmosphereLUTs.transmittance.image = ResourceContext::CreateBaseImage({
             .format = vk::Format::eR32G32B32A32Sfloat,
             .extent = VulkanHelpers::GetExtent(RenderOptions::Atmosphere::transmittanceLutExtent),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         atmosphereLUTs.multiScattering.sampler = TextureCache::GetSampler(kSamplerDescription);
         atmosphereLUTs.multiScattering.image = ResourceContext::CreateBaseImage({
             .format = vk::Format::eR32G32B32A32Sfloat,
             .extent = VulkanHelpers::GetExtent(RenderOptions::Atmosphere::multiScatteringLutExtent),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         // TODO consider aspect ratio
@@ -194,7 +194,7 @@ namespace Details
             .format = vk::Format::eR32G32B32A32Sfloat,
             .extent = VulkanHelpers::GetExtent(RenderOptions::Atmosphere::arialLutExtent),
             .depth = static_cast<uint32_t>(RenderOptions::Atmosphere::arialLutDepth),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         constexpr SamplerDescription kSkySamplerDescription{
@@ -212,23 +212,23 @@ namespace Details
         atmosphereLUTs.sky.image = ResourceContext::CreateBaseImage({
             .format = vk::Format::eR32G32B32A32Sfloat,
             .extent = VulkanHelpers::GetExtent(RenderOptions::Atmosphere::skyLutExtent),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-            {
-                const ImageLayoutTransition layoutTransition{
-                    vk::ImageLayout::eUndefined,
-                    vk::ImageLayout::eShaderReadOnlyOptimal,
-                    PipelineBarrier::kEmpty
-                };
-
-                for (const auto& [image, sampler] : atmosphereLUTs.GetArray())
                 {
-                    ImageHelpers::TransitImageLayout(commandBuffer, image.image,
-                            ImageHelpers::kFlatColor, layoutTransition);
-                }
-            });
+                    const ImageLayoutTransition layoutTransition{
+                        vk::ImageLayout::eUndefined,
+                        vk::ImageLayout::eShaderReadOnlyOptimal,
+                        PipelineBarrier::kEmpty
+                    };
+
+                    for (const auto& [image, sampler] : atmosphereLUTs.GetArray())
+                    {
+                        ImageHelpers::TransitImageLayout(commandBuffer, image.image,
+                                ImageHelpers::kFlatColor, layoutTransition);
+                    }
+                });
 
         return atmosphereLUTs;
     }
@@ -269,7 +269,7 @@ namespace Details
         lightingProbe.irradiance.image = ResourceContext::CreateCubeImage({
             .format = vk::Format::eB10G11R11UfloatPack32,
             .extent = VulkanHelpers::GetExtent(irradianceProbeExtent),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
 
@@ -278,14 +278,14 @@ namespace Details
             .format = vk::Format::eB10G11R11UfloatPack32,
             .extent = VulkanHelpers::GetExtent(reflectionProbeExtent),
             .mipLevelCount = ImageHelpers::CalculateMipLevelCount(VulkanHelpers::GetExtent(reflectionProbeExtent)),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         lightingProbe.specularLUT.sampler = TextureCache::GetSampler(kSpecularLutSamplerDescription);
         lightingProbe.specularLUT.image = ResourceContext::CreateBaseImage({
             .format = vk::Format::eR16G16Sfloat,
             .extent = VulkanHelpers::GetExtent(specularLutExtent),
-            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled
+            .usage = vk::ImageUsageFlagBits::eStorage | vk::ImageUsageFlagBits::eSampled,
         });
 
         return lightingProbe;
@@ -311,39 +311,41 @@ namespace Details
                 .format = GBufferFormats::kFormats[i],
                 .extent = extent,
                 .sampleCount = vk::SampleCountFlagBits::e1,
-                .usage = imageUsage
+                .usage = imageUsage,
             });
         }
 
         VulkanContext::device->ExecuteOneTimeCommands([&gBuffer](vk::CommandBuffer commandBuffer)
-            {
-                const ImageLayoutTransition colorLayoutTransition{
-                    vk::ImageLayout::eUndefined,
-                    vk::ImageLayout::eGeneral,
-                    PipelineBarrier::kEmpty
-                };
-
-                const ImageLayoutTransition depthLayoutTransition{
-                    vk::ImageLayout::eUndefined,
-                    vk::ImageLayout::eDepthStencilAttachmentOptimal,
-                    PipelineBarrier::kEmpty
-                };
-
-                for (size_t i = 0; i < GBufferAttachments::GetCount(); ++i)
                 {
-                    const vk::Image image = gBuffer.GetArray()[i].image;
+                    const ImageLayoutTransition colorLayoutTransition{
+                        vk::ImageLayout::eUndefined,
+                        vk::ImageLayout::eGeneral,
+                        PipelineBarrier::kEmpty
+                    };
 
-                    const bool isDepth = ImageHelpers::IsDepthFormat(GBufferFormats::kFormats[i]);
+                    const ImageLayoutTransition depthLayoutTransition{
+                        vk::ImageLayout::eUndefined,
+                        vk::ImageLayout::eDepthStencilAttachmentOptimal,
+                        PipelineBarrier::kEmpty
+                    };
 
-                    const vk::ImageSubresourceRange& subresourceRange = isDepth
-                            ? ImageHelpers::kFlatDepth : ImageHelpers::kFlatColor;
+                    for (size_t i = 0; i < GBufferAttachments::GetCount(); ++i)
+                    {
+                        const vk::Image image = gBuffer.GetArray()[i].image;
 
-                    const ImageLayoutTransition& layoutTransition = isDepth
-                            ? depthLayoutTransition : colorLayoutTransition;
+                        const bool isDepth = ImageHelpers::IsDepthFormat(GBufferFormats::kFormats[i]);
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, image, subresourceRange, layoutTransition);
-                }
-            });
+                        const vk::ImageSubresourceRange& subresourceRange = isDepth
+                                ? ImageHelpers::kFlatDepth
+                                : ImageHelpers::kFlatColor;
+
+                        const ImageLayoutTransition& layoutTransition = isDepth
+                                ? depthLayoutTransition
+                                : colorLayoutTransition;
+
+                        ImageHelpers::TransitImageLayout(commandBuffer, image, subresourceRange, layoutTransition);
+                    }
+                });
 
         return gBuffer;
     }
@@ -356,14 +358,14 @@ namespace Details
             .type = BufferType::eUniform,
             .size = sizeof(gpu::Light) * MAX_LIGHT_COUNT,
             .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .stagingBuffer = true
+            .stagingBuffer = true,
         });
 
         uniforms.materials = ResourceContext::CreateBuffer({
             .type = BufferType::eUniform,
             .size = sizeof(gpu::Material) * MAX_MATERIAL_COUNT,
             .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .stagingBuffer = true
+            .stagingBuffer = true,
         });
 
         uniforms.frames.resize(frameCount);
@@ -374,7 +376,7 @@ namespace Details
                 .type = BufferType::eUniform,
                 .size = sizeof(gpu::Frame),
                 .usage = vk::BufferUsageFlagBits::eTransferDst,
-                .stagingBuffer = true
+                .stagingBuffer = true,
             });
         }
 
@@ -542,10 +544,10 @@ namespace Details
         {
             // One time command is used to fix gpu crash caused by wrong synchronization
             VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-                {
+                    {
                     // TODO move TLAS building to async compute queue
-                    ResourceContext::BuildTlas(commandBuffer, tlas, tlasInstances);
-                });
+                        ResourceContext::BuildTlas(commandBuffer, tlas, tlasInstances);
+                    });
         }
     }
 }

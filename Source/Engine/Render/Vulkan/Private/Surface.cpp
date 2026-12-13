@@ -12,7 +12,7 @@ std::unique_ptr<Surface> Surface::Create(GLFWwindow* window)
     VkSurfaceKHR surface;
     Assert(glfwCreateWindowSurface(VulkanContext::instance->Get(), window, nullptr, &surface) == VK_SUCCESS);
 
-    LOG_DEBUG << "Surface created" << "\n";
+    LOG_DEBUG << "Surface created" << std::endl;
 
     return std::unique_ptr<Surface>(new Surface(surface));
 }

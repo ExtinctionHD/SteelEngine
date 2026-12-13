@@ -11,8 +11,8 @@
 #include "Common/Constants.glsl"
 
 #ifndef ATMOSPHERE
-Atmosphere atmo;
-#define ATMOSPHERE atmo
+    Atmosphere atmo;
+    #define ATMOSPHERE atmo
 #endif
 
 float GetRayleightDensity(float h)

@@ -24,7 +24,7 @@ namespace Details
                 vk::AttachmentStoreOp::eStore,
                 vk::ImageLayout::eGeneral,
                 vk::ImageLayout::eColorAttachmentOptimal,
-                vk::ImageLayout::eGeneral
+                vk::ImageLayout::eGeneral,
             },
             RenderPass::AttachmentDescription{
                 RenderPass::AttachmentUsage::eDepth,
@@ -33,7 +33,7 @@ namespace Details
                 vk::AttachmentStoreOp::eDontCare,
                 vk::ImageLayout::eShaderReadOnlyOptimal,
                 vk::ImageLayout::eDepthStencilAttachmentOptimal,
-                vk::ImageLayout::eDepthStencilAttachmentOptimal
+                vk::ImageLayout::eDepthStencilAttachmentOptimal,
             }
         };
 
@@ -46,11 +46,11 @@ namespace Details
         const std::vector<PipelineBarrier> previousDependencies{
             PipelineBarrier{
                 SyncScope::kComputeShaderWrite,
-                SyncScope::kColorAttachmentRead
+                SyncScope::kColorAttachmentRead,
             },
             PipelineBarrier{
                 SyncScope::kDepthStencilAttachmentWrite,
-                SyncScope::kDepthStencilAttachmentRead
+                SyncScope::kDepthStencilAttachmentRead,
             },
         };
 

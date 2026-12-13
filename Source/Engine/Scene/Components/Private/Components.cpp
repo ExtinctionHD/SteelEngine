@@ -123,9 +123,9 @@ void TransformComponent::Modify() const
     modified = true;
 
     scene.EnumerateDescendants(self, [&](entt::entity child)
-        {
-            scene.get<TransformComponent>(child).modified = true;
-        });
+            {
+                scene.get<TransformComponent>(child).modified = true;
+            });
 }
 
 glm::vec4 LightComponent::GetLocation(const Transform& transform) const

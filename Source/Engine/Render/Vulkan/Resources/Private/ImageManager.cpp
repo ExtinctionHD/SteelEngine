@@ -107,7 +107,7 @@ vk::Image ImageManager::CreateImage(const ImageDescription& description)
         stagingBuffer = BufferHelpers::CreateStagingBuffer(Details::CalculateStagingBufferSize(description));
     }
 
-    images.emplace(image, ImageEntry{ description, {}, stagingBuffer, });
+    images.emplace(image, ImageEntry{ description, {}, stagingBuffer });
 
     return image;
 }
@@ -137,9 +137,7 @@ BaseImage ImageManager::CreateCubeImage(const CubeImageDescription& description)
             0, description.mipLevelCount,
             0, ImageHelpers::kCubeFaceCount);
 
-    cubeImage.view = CreateView({
-        cubeImage.image, vk::ImageViewType::eCube, cubeRange,
-    });
+    cubeImage.view = CreateView({ cubeImage.image, vk::ImageViewType::eCube, cubeRange });
 
     return cubeImage;
 }
@@ -177,9 +175,7 @@ CubeFaceViews ImageManager::CreateCubeFaceViews(vk::Image image)
                 ImageHelpers::GetImageAspect(description.format),
                 0, description.mipLevelCount, i, 1);
 
-        cubeFaceViews[i] = CreateView(ImageViewDescription{
-            image, vk::ImageViewType::e2D, faceRange,
-        });
+        cubeFaceViews[i] = CreateView({ image, vk::ImageViewType::e2D, faceRange });
     }
 
     return cubeFaceViews;

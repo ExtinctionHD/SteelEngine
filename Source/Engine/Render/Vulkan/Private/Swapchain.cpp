@@ -37,9 +37,9 @@ namespace Details
             }
 
             const auto it = std::ranges::find_if(formats, [&](const vk::SurfaceFormatKHR& surfaceFormat)
-                {
-                    return surfaceFormat.format == preferredFormat;
-                });
+                    {
+                        return surfaceFormat.format == preferredFormat;
+                    });
 
             if (it != formats.end())
             {
@@ -183,15 +183,15 @@ namespace Details
         for (const auto& image : images)
         {
             VulkanContext::device->ExecuteOneTimeCommands([&image](vk::CommandBuffer commandBuffer)
-                {
-                    const ImageLayoutTransition layoutTransition{
-                        vk::ImageLayout::eUndefined,
-                        vk::ImageLayout::ePresentSrcKHR,
-                        PipelineBarrier::kEmpty
-                    };
+                    {
+                        const ImageLayoutTransition layoutTransition{
+                            vk::ImageLayout::eUndefined,
+                            vk::ImageLayout::ePresentSrcKHR,
+                            PipelineBarrier::kEmpty
+                        };
 
-                    ImageHelpers::TransitImageLayout(commandBuffer, image, ImageHelpers::kFlatColor, layoutTransition);
-                });
+                        ImageHelpers::TransitImageLayout(commandBuffer, image, ImageHelpers::kFlatColor, layoutTransition);
+                    });
         }
 
         for (size_t i = 0; i < images.size(); ++i)
@@ -210,17 +210,17 @@ namespace Details
         imageViews.reserve(images.size());
 
         const auto createImageView = [&](vk::Image image)
-            {
-                const vk::ImageViewCreateInfo createInfo({},
-                        image, vk::ImageViewType::e2D, format,
-                        ImageHelpers::kComponentMappingRGBA,
-                        ImageHelpers::kFlatColor);
+        {
+            const vk::ImageViewCreateInfo createInfo({},
+                    image, vk::ImageViewType::e2D, format,
+                    ImageHelpers::kComponentMappingRGBA,
+                    ImageHelpers::kFlatColor);
 
-                const auto [result, imageView] = VulkanContext::device->Get().createImageView(createInfo);
-                Assert(result == vk::Result::eSuccess);
+            const auto [result, imageView] = VulkanContext::device->Get().createImageView(createInfo);
+            Assert(result == vk::Result::eSuccess);
 
-                return imageView;
-            };
+            return imageView;
+        };
 
         std::ranges::transform(images, std::back_inserter(imageViews), createImageView);
 
@@ -232,7 +232,7 @@ std::unique_ptr<Swapchain> Swapchain::Create(vk::Extent2D surfaceExtent)
 {
     const auto& [swapchain, format, extent] = Details::CreateSwapchain(surfaceExtent);
 
-    LOG_DEBUG << "Swapchain created" << "\n";
+    LOG_DEBUG << "Swapchain created" << std::endl;
 
     return std::unique_ptr<Swapchain>(new Swapchain(swapchain, format, extent));
 }

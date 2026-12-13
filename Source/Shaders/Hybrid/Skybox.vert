@@ -26,9 +26,9 @@ void main()
 
     gl_Position = vec4(p, 0.0, 1.0);
 
-#if REVERSE_DEPTH
-    gl_Position.z = 0.0;
-#else
-    gl_Position.z = gl_Position.w;
-#endif
+    #if REVERSE_DEPTH
+        gl_Position.z = 0.0;
+    #else
+        gl_Position.z = gl_Position.w;
+    #endif
 }

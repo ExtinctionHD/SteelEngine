@@ -78,7 +78,7 @@ void Engine::AddEventHandler(EventType type, const std::function<void(const T&)>
 {
     std::vector<EventHandler>& eventHandlers = eventMap[type];
     eventHandlers.emplace_back([handler](std::any argument)
-        {
-            handler(std::any_cast<T>(argument));
-        });
+            {
+                handler(std::any_cast<T>(argument));
+            });
 }

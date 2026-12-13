@@ -155,9 +155,9 @@ entt::entity SceneHelpers::FindCommonParent(const Scene& scene, const std::set<e
         const std::vector<entt::entity> otherHierarchy = Details::GetParentHierarchy(*it, scene);
 
         const auto difference = std::ranges::remove_if(commonHierarchy, [&](entt::entity entity)
-            {
-                return std::ranges::find(otherHierarchy, entity) == otherHierarchy.end();
-            });
+                {
+                    return std::ranges::find(otherHierarchy, entity) == otherHierarchy.end();
+                });
 
         commonHierarchy.erase(difference.begin(), difference.end());
     }
@@ -201,11 +201,11 @@ void SceneHelpers::CopyHierarchy(
     Details::EntityMap entityMap;
 
     srcScene.EnumerateDescendants(srcParent, [&](const entt::entity srcEntity)
-        {
-            const auto& srcTc = srcScene.get<TransformComponent>(srcEntity);
+            {
+                const auto& srcTc = srcScene.get<TransformComponent>(srcEntity);
 
-            entityMap.emplace(srcEntity, dstScene.CreateEntity(entt::null, srcTc.GetLocalTransform()));
-        });
+                entityMap.emplace(srcEntity, dstScene.CreateEntity(entt::null, srcTc.GetLocalTransform()));
+            });
 
     for (const auto& [srcEntity, dstEntity] : entityMap)
     {

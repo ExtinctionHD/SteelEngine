@@ -35,7 +35,7 @@ namespace Details
         const vk::Buffer buffer = ResourceContext::CreateBuffer({
             .size = size,
             .usage = usage | vk::BufferUsageFlagBits::eShaderDeviceAddress,
-            .scratchAlignment = static_cast<bool>(usage & vk::BufferUsageFlagBits::eStorageBuffer)
+            .scratchAlignment = static_cast<bool>(usage & vk::BufferUsageFlagBits::eStorageBuffer),
         });
 
         return buffer;
@@ -52,7 +52,7 @@ namespace Details
         const vk::Buffer buffer = ResourceContext::CreateBuffer({
             .size = size,
             .usage = usage,
-            .stagingBuffer = true
+            .stagingBuffer = true,
         });
 
         return buffer;
@@ -103,17 +103,17 @@ vk::AccelerationStructureKHR AccelerationStructureManager::GenerateBlas(const Bl
     const vk::AccelerationStructureBuildRangeInfoKHR* pRangeInfo = &rangeInfo;
 
     VulkanContext::device->ExecuteOneTimeCommands([&](vk::CommandBuffer commandBuffer)
-        {
-            const PipelineBarrier inputBarrier{
-                SyncScope::kTransferWrite,
-                SyncScope::kAccelerationStructureShaderRead
-            };
+            {
+                const PipelineBarrier inputBarrier{
+                    SyncScope::kTransferWrite,
+                    SyncScope::kAccelerationStructureShaderRead
+                };
 
-            BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.vertexBuffer, inputBarrier);
-            BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.indexBuffer, inputBarrier);
+                BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.vertexBuffer, inputBarrier);
+                BufferHelpers::InsertPipelineBarrier(commandBuffer, geometryData.indexBuffer, inputBarrier);
 
-            commandBuffer.buildAccelerationStructuresKHR({ buildInfo }, { pRangeInfo });
-        });
+                commandBuffer.buildAccelerationStructuresKHR({ buildInfo }, { pRangeInfo });
+            });
 
     accelerationStructures.emplace(blas, buffers);
 
@@ -191,9 +191,9 @@ void AccelerationStructureManager::BuildTlas(vk::CommandBuffer commandBuffer,
     commandBuffer.buildAccelerationStructuresKHR({ buildInfo }, { pRangeInfo });
 
     VulkanHelpers::InsertMemoryBarrier(commandBuffer, PipelineBarrier{
-        SyncScope::kAccelerationStructureWrite,
-        SyncScope::kRayTracingAccelerationStructureRead,
-    });
+                                                          SyncScope::kAccelerationStructureWrite,
+                                                          SyncScope::kRayTracingAccelerationStructureRead,
+                                                      });
 
     const vk::AccelerationStructureBuildSizesInfoKHR buildSizesInfo
             = VulkanContext::device->Get().getAccelerationStructureBuildSizesKHR(

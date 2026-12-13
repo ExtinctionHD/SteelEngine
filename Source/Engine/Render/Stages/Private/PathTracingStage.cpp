@@ -19,20 +19,20 @@ namespace Details
     {
         const RenderTarget renderTarget = ResourceContext::CreateBaseImage({
             .format = vk::Format::eR32G32B32A32Sfloat,
-            .extent = extent
+            .extent = extent,
         });
 
         VulkanContext::device->ExecuteOneTimeCommands([&renderTarget](vk::CommandBuffer commandBuffer)
-            {
-                const ImageLayoutTransition layoutTransition{
-                    vk::ImageLayout::eUndefined,
-                    vk::ImageLayout::eGeneral,
-                    PipelineBarrier::kEmpty
-                };
+                {
+                    const ImageLayoutTransition layoutTransition{
+                        vk::ImageLayout::eUndefined,
+                        vk::ImageLayout::eGeneral,
+                        PipelineBarrier::kEmpty
+                    };
 
-                ImageHelpers::TransitImageLayout(commandBuffer, renderTarget.image,
-                        ImageHelpers::kFlatColor, layoutTransition);
-            });
+                    ImageHelpers::TransitImageLayout(commandBuffer, renderTarget.image,
+                            ImageHelpers::kFlatColor, layoutTransition);
+                });
 
         return renderTarget;
     }

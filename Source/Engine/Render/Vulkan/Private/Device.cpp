@@ -15,15 +15,15 @@ namespace Details
         for (const auto& requiredDeviceExtension : requiredDeviceExtensions)
         {
             const auto pred = [&requiredDeviceExtension](const auto& extension)
-                {
-                    return std::strcmp(extension.extensionName, requiredDeviceExtension) == 0;
-                };
+            {
+                return std::strcmp(extension.extensionName, requiredDeviceExtension) == 0;
+            };
 
             const auto it = std::ranges::find_if(deviceExtensions, pred);
 
             if (it == deviceExtensions.end())
             {
-                LOG_ERROR << "Required device extension not found: " << requiredDeviceExtension << "\n";
+                LOG_ERROR << "Required device extension not found: " << requiredDeviceExtension << std::endl;
                 return false;
             }
         }
@@ -44,9 +44,9 @@ namespace Details
         Assert(result == vk::Result::eSuccess);
 
         const auto pred = [&requiredDeviceExtensions](const auto& physicalDevice)
-            {
-                return Details::IsSuitablePhysicalDevice(physicalDevice, requiredDeviceExtensions);
-            };
+        {
+            return Details::IsSuitablePhysicalDevice(physicalDevice, requiredDeviceExtensions);
+        };
 
         const auto it = std::ranges::find_if(physicalDevices, pred);
         Assert(it != physicalDevices.end());
@@ -59,9 +59,9 @@ namespace Details
         const auto queueFamilies = physicalDevice.getQueueFamilyProperties();
 
         constexpr auto pred = [](const vk::QueueFamilyProperties& queueFamily)
-            {
-                return queueFamily.queueCount > 0 && queueFamily.queueFlags & vk::QueueFlagBits::eGraphics;
-            };
+        {
+            return queueFamily.queueCount > 0 && queueFamily.queueFlags & vk::QueueFlagBits::eGraphics;
+        };
 
         const auto it = std::ranges::find_if(queueFamilies, pred);
 
@@ -191,12 +191,12 @@ namespace Details
         rayQueryFeatures.setRayQuery(deviceFeatures.rayQuery);
 
         using FeaturesStructureChain = vk::StructureChain<vk::PhysicalDeviceFeatures2,
-            vk::PhysicalDeviceAccelerationStructureFeaturesKHR,
-            vk::PhysicalDeviceRayTracingPipelineFeaturesKHR,
-            vk::PhysicalDeviceDescriptorIndexingFeatures,
-            vk::PhysicalDeviceBufferDeviceAddressFeatures,
-            vk::PhysicalDeviceScalarBlockLayoutFeatures,
-            vk::PhysicalDeviceRayQueryFeaturesKHR>;
+                vk::PhysicalDeviceAccelerationStructureFeaturesKHR,
+                vk::PhysicalDeviceRayTracingPipelineFeaturesKHR,
+                vk::PhysicalDeviceDescriptorIndexingFeatures,
+                vk::PhysicalDeviceBufferDeviceAddressFeatures,
+                vk::PhysicalDeviceScalarBlockLayoutFeatures,
+                vk::PhysicalDeviceRayQueryFeaturesKHR>;
 
         static FeaturesStructureChain featuresStructureChain(
                 vk::PhysicalDeviceFeatures2(features),
@@ -214,13 +214,15 @@ namespace Details
     {
         const vk::PhysicalDeviceRayTracingPipelinePropertiesKHR rayTracingPipelineProperties
                 = physicalDevice.getProperties2<vk::PhysicalDeviceProperties2,
-                    vk::PhysicalDeviceRayTracingPipelinePropertiesKHR>().get<
-                    vk::PhysicalDeviceRayTracingPipelinePropertiesKHR>();
+                                        vk::PhysicalDeviceRayTracingPipelinePropertiesKHR>()
+                          .get<
+                                  vk::PhysicalDeviceRayTracingPipelinePropertiesKHR>();
 
         const vk::PhysicalDeviceAccelerationStructurePropertiesKHR accelerationStructureProperties
                 = physicalDevice.getProperties2<vk::PhysicalDeviceProperties2,
-                    vk::PhysicalDeviceAccelerationStructurePropertiesKHR>().get<
-                    vk::PhysicalDeviceAccelerationStructurePropertiesKHR>();
+                                        vk::PhysicalDeviceAccelerationStructurePropertiesKHR>()
+                          .get<
+                                  vk::PhysicalDeviceAccelerationStructurePropertiesKHR>();
 
         const Device::RayTracingProperties rayTracingProperties{
             rayTracingPipelineProperties.shaderGroupHandleSize,
@@ -268,9 +270,9 @@ std::unique_ptr<Device> Device::Create(const DeviceFeatures& requiredFeatures,
     VULKAN_HPP_DEFAULT_DISPATCHER.init(device);
 
     const vk::PhysicalDeviceProperties properties = physicalDevice.getProperties();
-    LOG_INFO << "GPU selected: " << properties.deviceName << "\n";
+    LOG_INFO << "GPU selected: " << properties.deviceName << std::endl;
 
-    LOG_DEBUG << "Device created" << "\n";
+    LOG_DEBUG << "Device created" << std::endl;
 
     return std::unique_ptr<Device>(new Device(device, physicalDevice, queuesDescription));
 }
