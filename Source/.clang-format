@@ -1,0 +1,59 @@
+BasedOnStyle: LLVM
+Standard: c++20
+
+# Keep manually wrapped expressions and argument lists.
+ColumnLimit: 0
+BinPackArguments: true
+BinPackParameters: BinPack
+BreakBeforeBinaryOperators: All
+BreakStringLiterals: false
+
+UseTab: Never
+IndentWidth: 4
+ContinuationIndentWidth: 8
+BracedInitializerIndentWidth: 4
+AccessModifierOffset: -4
+NamespaceIndentation: All
+AlignAfterOpenBracket: false
+AlignOperands: DontAlign
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+MaxEmptyLinesToKeep: 2
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: true
+  AfterExternBlock: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterStruct: true
+  AfterUnion: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: true
+  BeforeWhile: true
+  SplitEmptyFunction: false
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: None
+BreakTemplateDeclarations: Yes
+BreakAfterReturnType: None
+
+BreakConstructorInitializers: BeforeComma
+PackConstructorInitializers: Never
+ConstructorInitializerIndentWidth: 4
+BreakInheritanceList: BeforeComma
+Cpp11BracedListStyle: Block
+
+# Preserve hand-arranged includes, comments, and macro bodies.
+FixNamespaceComments: false
+SortIncludes: Never
+SortUsingDeclarations: Never
+AlignTrailingComments: Leave
+ReflowComments: Never
+SkipMacroDefinitionBody: true

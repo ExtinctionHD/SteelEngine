@@ -58,6 +58,12 @@ Indirect lighting uses preconvolved image-based lighting (IBL) textures.
 
 See [Dependencies.md](Dependencies.md)
 
+## C/C++ Formatting
+
+The engine's C/C++ formatting rules are in `Source/.clang-format`.
+
+Run `Tools\format-code.bat` to format all engine C/C++ sources.
+
 ## Bibliography
 * [Ray Tracing Resources Page](http://www.realtimerendering.com/raytracing.html)
 * [Depth Precision Visualized](https://developer.nvidia.com/content/depth-precision-visualized)
