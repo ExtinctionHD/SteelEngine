@@ -10,8 +10,8 @@ namespace Details
     static T GetValue(const glm::vec4& value)
     {
         static_assert(
-            std::is_same_v<T, glm::quat> ||
-            std::is_same_v<T, glm::vec3>);
+                std::is_same_v<T, glm::quat> ||
+                std::is_same_v<T, glm::vec3>);
 
         if constexpr (std::is_same_v<T, glm::quat>)
         {
@@ -27,8 +27,8 @@ namespace Details
     static T LerpValue(const glm::vec4& a, const glm::vec4 b, float t)
     {
         static_assert(
-            std::is_same_v<T, glm::quat> ||
-            std::is_same_v<T, glm::vec3>);
+                std::is_same_v<T, glm::quat> ||
+                std::is_same_v<T, glm::vec3>);
 
         if constexpr (std::is_same_v<T, glm::quat>)
         {

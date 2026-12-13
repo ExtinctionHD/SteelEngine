@@ -70,7 +70,7 @@ namespace Details
         {
             pitchYawRoll.z = -180.0f;
         }
-        
+
         ImGui::DragFloat3("Rotation", glm::value_ptr(pitchYawRoll), kRotationSpeed);
 
         return glm::quat(glm::radians(pitchYawRoll));
@@ -143,7 +143,7 @@ void EntityWidget::BuildInternal(Scene* scene, float)
     {
         return;
     }
-    
+
     if (!Details::IsValidEntity(*scene, context.selectedEntity))
     {
         context.selectedEntity = Details::GetDefaultEntity(*scene);

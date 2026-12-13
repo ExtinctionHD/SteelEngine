@@ -17,10 +17,10 @@ class ConsoleVariable
 {
 public:
     static_assert(
-        std::is_same_v<T, bool> ||
-        std::is_same_v<T, float> ||
-        std::is_same_v<T, int32_t> ||
-        std::is_same_v<T, std::string>);
+            std::is_same_v<T, bool> ||
+            std::is_same_v<T, float> ||
+            std::is_same_v<T, int32_t> ||
+            std::is_same_v<T, std::string>);
 
     static ConsoleVariable<T>& Get(const std::string& key)
     {

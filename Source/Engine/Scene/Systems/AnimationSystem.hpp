@@ -6,7 +6,7 @@ class Scene;
 struct Animation;
 
 class AnimationSystem
-    : public System
+        : public System
 {
 public:
     void Process(Scene& scene, float deltaSeconds) override;

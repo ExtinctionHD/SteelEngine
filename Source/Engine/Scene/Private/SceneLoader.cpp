@@ -408,10 +408,10 @@ namespace Details
         const DataView<glm::vec3> positions = RetrieveAttribute<glm::vec3>(
                 model, gltfPrimitive, "POSITION", &bbox.min, &bbox.max);
 
-        return Primitive(std::move(indices), positions.GetCopy(), 
+        return Primitive(std::move(indices), positions.GetCopy(),
                 RetrieveAttribute<glm::vec3>(model, gltfPrimitive, "NORMAL").GetCopy(),
                 RetrieveAttribute<glm::vec4>(model, gltfPrimitive, "TANGENT").GetCopy(),
-                RetrieveAttribute<glm::vec2>(model, gltfPrimitive, "TEXCOORD_0").GetCopy(), 
+                RetrieveAttribute<glm::vec2>(model, gltfPrimitive, "TEXCOORD_0").GetCopy(),
                 bbox);
     }
 

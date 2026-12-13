@@ -19,11 +19,11 @@ class MemoryManager
 public:
     MemoryManager();
     ~MemoryManager();
-    
-    vk::Buffer CreateBuffer(const vk::BufferCreateInfo& createInfo, 
+
+    vk::Buffer CreateBuffer(const vk::BufferCreateInfo& createInfo,
             vk::MemoryPropertyFlags memoryProperties, vk::DeviceSize minMemoryAlignment = 0);
 
-    vk::Image CreateImage(const vk::ImageCreateInfo& createInfo, 
+    vk::Image CreateImage(const vk::ImageCreateInfo& createInfo,
             vk::MemoryPropertyFlags memoryProperties);
 
     void DestroyBuffer(vk::Buffer buffer);
@@ -43,7 +43,7 @@ private:
 
     std::map<vk::Buffer, VmaAllocation> bufferAllocations;
     std::map<vk::Image, VmaAllocation> imageAllocations;
-    
+
     template <class T>
     MemoryBlock GetMemoryBlock(T object, const std::map<T, VmaAllocation>& allocations) const;
 };

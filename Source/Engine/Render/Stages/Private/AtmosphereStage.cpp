@@ -162,7 +162,7 @@ void AtmosphereStage::ReloadShaders()
     pipelines.multiScattering = Details::CreatePipeline(Details::kMultiScatteringShaderPath);
     pipelines.arial = Details::CreatePipeline(Details::kArialShaderPath);
     pipelines.sky = Details::CreatePipeline(Details::kSkyShaderPath);
-    
+
     Details::CreateTransmittanceDescriptors(*pipelines.transmittance, context);
     Details::CreateMultiScatteringDescriptors(*pipelines.multiScattering, context);
     Details::CreateArialDescriptors(*pipelines.arial, context);

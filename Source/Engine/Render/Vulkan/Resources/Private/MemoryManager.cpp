@@ -32,7 +32,7 @@ MemoryManager::~MemoryManager()
     vmaDestroyAllocator(allocator);
 }
 
-vk::Buffer MemoryManager::CreateBuffer(const vk::BufferCreateInfo& createInfo, 
+vk::Buffer MemoryManager::CreateBuffer(const vk::BufferCreateInfo& createInfo,
         vk::MemoryPropertyFlags memoryProperties, vk::DeviceSize minMemoryAlignment)
 {
     auto [result, buffer] = VulkanContext::device->Get().createBuffer(createInfo);
@@ -46,7 +46,7 @@ vk::Buffer MemoryManager::CreateBuffer(const vk::BufferCreateInfo& createInfo,
     VmaAllocation allocation;
     VmaAllocationInfo allocationInfo;
 
-    vmaAllocateMemory(allocator, 
+    vmaAllocateMemory(allocator,
             &memoryRequirements.operator VkMemoryRequirements const&(),
             &allocationCreateInfo, &allocation, &allocationInfo);
 
@@ -58,7 +58,7 @@ vk::Buffer MemoryManager::CreateBuffer(const vk::BufferCreateInfo& createInfo,
     return buffer;
 }
 
-vk::Image MemoryManager::CreateImage(const vk::ImageCreateInfo& createInfo, 
+vk::Image MemoryManager::CreateImage(const vk::ImageCreateInfo& createInfo,
         vk::MemoryPropertyFlags memoryProperties)
 {
     const VmaAllocationCreateInfo allocationCreateInfo = Details::GetAllocationCreateInfo(memoryProperties);

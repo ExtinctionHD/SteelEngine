@@ -49,11 +49,11 @@ public:
     static void DestroyResource(T resource)
     {
         static_assert(std::is_base_of_v<BaseImage, T>
-            || std::is_base_of_v<vk::Image, T>
-            || std::is_base_of_v<vk::ImageView, T>
-            || std::is_base_of_v<vk::Buffer, T>
-            || std::is_base_of_v<vk::Sampler, T>
-            || std::is_base_of_v<vk::AccelerationStructureKHR, T>);
+                || std::is_base_of_v<vk::Image, T>
+                || std::is_base_of_v<vk::ImageView, T>
+                || std::is_base_of_v<vk::Buffer, T>
+                || std::is_base_of_v<vk::Sampler, T>
+                || std::is_base_of_v<vk::AccelerationStructureKHR, T>);
 
         if constexpr (std::is_base_of_v<BaseImage, T>)
         {

@@ -14,8 +14,7 @@ namespace Details
 
 ScopeTimingMessage::ScopeTimingMessage(const char* aFunctionName)
     : functionName(aFunctionName)
-{
-}
+{}
 
 std::string ScopeTimingMessage::GetText() const
 {

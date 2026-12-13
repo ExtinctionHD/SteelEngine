@@ -11,6 +11,5 @@ struct TetrahedralData
 
 namespace MeshHelpers
 {
-
     TetrahedralData GenerateTetrahedral(const std::vector<glm::vec3>& vertices);
 }

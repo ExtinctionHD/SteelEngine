@@ -147,11 +147,11 @@ namespace Details
             ImGui::InputText("Name", &animation->name, ImGuiInputTextFlags_AutoSelectAll);
 
             ImGui::SliderFloat("Speed", &animation->speed, 0.1f, 10.0f, "%.3f", ImGuiSliderFlags_Logarithmic);
-                        
+
             const float progress = animation->time / animation->duration;
             const std::string overlay = GetProgressBarOverlay(animation->time, animation->duration);
             ImGui::ProgressBar(progress, ImVec2(-1.0f, 0.0f), overlay.c_str());
-            
+
             if (animation->active)
             {
                 if (ImGui::Button("Pause", ImVec2(60, 0)))
@@ -175,13 +175,13 @@ namespace Details
             }
 
             ImGui::SameLine();
-            
+
             bool looped = animation->looped;
             ImGui::Checkbox("Looped", &looped);
             animation->looped = looped;
-            
+
             ImGui::SameLine();
-            
+
             bool reverse = animation->reverse;
             ImGui::Checkbox("Reverse", &reverse);
             animation->reverse = reverse;

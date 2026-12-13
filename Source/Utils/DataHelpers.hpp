@@ -188,7 +188,7 @@ struct DataAccess
 Bytes GetBytes(const std::vector<ByteView>& byteViews);
 
 template <class... Types>
-Bytes GetBytes(Types ... values)
+Bytes GetBytes(Types... values)
 {
     Bytes bytes;
 
