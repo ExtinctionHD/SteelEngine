@@ -12,7 +12,7 @@ namespace RenderOptions
 
     namespace Atmosphere
     {
-        extern bool enabled;
+        extern bool updateEveryFrame;
 
         extern int32_t transmittanceLutExtent;
 

@@ -11,14 +11,6 @@ function(steelengine_setup_runtime)
     _steelengine_link_runtime_path("${source_dir}/Source/Shaders"   "${runtime_dir}/Shaders")
     _steelengine_link_runtime_path("${source_dir}/Assets"           "${runtime_dir}/Assets")
     _steelengine_link_runtime_path("${source_dir}/LocalAssets"      "${runtime_dir}/LocalAssets" OPTIONAL)
-
-    # Share IDE settings with the source configuration, as in the original setup.
-    if(MSVC)
-        _steelengine_link_runtime_path(
-            "${source_dir}/Config/SteelEngine.sln.DotSettings"
-            "${runtime_dir}/SteelEngine.sln.DotSettings"
-        )
-    endif()
 endfunction()
 
 # _steelengine_link_runtime_path(<source> <destination> [OPTIONAL])

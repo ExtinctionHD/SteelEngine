@@ -28,6 +28,8 @@ private:
 
     Pipelines pipelines;
 
+    bool needsUpdate = true;
+
     void RenderTransmittanceLut(vk::CommandBuffer commandBuffer, uint32_t imageIndex) const;
 
     void RenderMultiTransmittanceLut(vk::CommandBuffer commandBuffer, uint32_t imageIndex) const;

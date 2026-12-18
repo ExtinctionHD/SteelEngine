@@ -127,7 +127,7 @@ AtmosphereStage::AtmosphereStage(const SceneRenderContext& context_)
 
 void AtmosphereStage::Render(vk::CommandBuffer commandBuffer, uint32_t imageIndex)
 {
-    if (!RenderOptions::Atmosphere::enabled)
+    if (!needsUpdate && !RenderOptions::Atmosphere::updateEveryFrame)
     {
         return;
     }
@@ -154,6 +154,8 @@ void AtmosphereStage::Render(vk::CommandBuffer commandBuffer, uint32_t imageInde
     RenderArialLut(commandBuffer, imageIndex);
 
     RenderSkyLut(commandBuffer, imageIndex);
+
+    needsUpdate = false;
 }
 
 void AtmosphereStage::ReloadShaders()
